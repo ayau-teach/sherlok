@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шерлок Холмс: Күштер құпиясы</title>
+<style>
+:root{
+ --navy:#101b32;--blue:#1e3558;--gold:#f2bd55;--cream:#fff8e9;--paper:#f4ead6;
+ --ink:#263246;--muted:#657084;--red:#b84b43;--green:#287a58;--line:#d8c9ad;
+ --shadow:0 16px 40px #07122655
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 15% 0%,#344d70 0,#172640 45%,#0c1527 100%);color:var(--ink);font:16px/1.55 "Trebuchet MS",Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+.top{position:sticky;top:0;z-index:10;background:#101b32ed;color:#fff;padding:10px 16px;border-bottom:1px solid #ffffff20;backdrop-filter:blur(10px)}
+.topline{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.04em;flex:1;min-width:220px}
+.case{font-size:.78rem;color:#f5d18b;border:1px solid #b88b42;border-radius:20px;padding:4px 10px}
+.score{background:var(--gold);color:#292334;padding:5px 12px;border-radius:20px;font-weight:900}
+.progress{height:7px;background:#ffffff24;border-radius:20px;max-width:1050px;margin:9px auto 0;overflow:hidden}
+.progress i{display:block;height:100%;width:10%;background:var(--gold);transition:width .3s}
+main{max-width:1050px;margin:24px auto 110px;padding:0 14px}
+.page{display:none;background:var(--cream);border:1px solid #fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);min-height:610px}
+.page.active{display:block;animation:appear .28s ease}
+@keyframes appear{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(115deg,#172844,#32496a);color:#fff;padding:24px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff20;border-radius:50%;right:-75px;top:-120px;box-shadow:0 0 0 28px #ffffff09,0 0 0 58px #ffffff06}
+.eyebrow{color:#f4cb7b;font-size:.76rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.08;margin:8px 0}
+h2{font-size:clamp(1.4rem,3vw,2rem);color:#172844;margin:0 0 10px}
+h3{font-size:1.08rem;color:#31496a;margin:16px 0 6px}
+.content{padding:22px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.panel.dark{background:#e8edf4;border-color:#c5d0df}
+.panel.gold{border-left:5px solid var(--gold)}
+.panel.red{border-left:5px solid var(--red)}
+.tag{display:inline-block;background:#e8edf4;color:#243958;padding:3px 9px;border-radius:20px;font-size:.78rem;font-weight:800}
+.character{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0}
+.character svg{width:96px;max-width:28%;height:auto;flex:none}
+.bubble{background:#f0f3f8;border-radius:14px;padding:12px;flex:1;position:relative}
+.bubble:before{content:"";position:absolute;left:-8px;top:22px;border-width:8px 8px 8px 0;border-style:solid;border-color:transparent #f0f3f8 transparent transparent}
+.name{font-weight:900;color:#a16d21;font-size:.8rem;display:block;margin-bottom:4px}
+.btn{border:0;border-radius:11px;background:var(--red);color:#fff;font-weight:900;padding:10px 16px;cursor:pointer;box-shadow:0 3px 0 #7d302c;transition:.15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.secondary{background:#31496a;box-shadow:0 3px 0 #1b2b43}
+.btn.gold{background:#d49a34;color:#241b10;box-shadow:0 3px 0 #98651c}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d7deea;border-radius:11px;padding:10px 12px;margin:7px 0;cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:#b88b42;background:#fffaf0}
+.choice.selected{border-color:#b88b42;background:#fff3d6}
+.feedback{display:none;border-radius:10px;padding:10px;margin-top:10px}
+.feedback.show{display:block}
+.feedback.good{background:#e1f2e8;color:#185b3b}
+.feedback.bad{background:#f9e5e1;color:#87362e}
+input[type=number],input[type=text]{width:150px;max-width:100%;padding:8px 10px;border:2px solid #c8d2df;border-radius:9px;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid #e4b24e;outline-offset:2px}
+select{padding:7px;border-radius:8px;border:1px solid #b9c4d3;background:#fff}
+.diagram{width:100%;height:auto;background:#edf2f6;border-radius:14px;border:1px solid #d3dce8}
+.note{font-size:.9rem;color:var(--muted)}
+.clue{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px dashed #d4c5a8}
+.clue:last-child{border:0}
+.clue b{color:#9b6c25}
+.lock{opacity:.55;filter:grayscale(.5)}
+.level{display:inline-block;background:#253c5c;color:#fff;border-radius:7px;padding:2px 8px;font-weight:900;font-size:.8rem}
+.task{border:1px solid var(--line);background:#fff;border-radius:15px;padding:14px;margin:12px 0}
+.task.done{border:2px solid var(--green)}
+.taskhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.footer-nav{position:fixed;bottom:0;left:0;right:0;background:#101b32ed;color:#fff;padding:10px 14px;z-index:11;backdrop-filter:blur(10px)}
+.navinner{max-width:1050px;margin:auto;display:flex;align-items:center;gap:10px}
+.navinner .spacer{flex:1}
+#pageLabel{font-size:.9rem;color:#e7d5b4}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+th,td{border:1px solid #d7c9af;padding:9px;text-align:left;vertical-align:top}
+th{background:#e8edf4}
+.stamp{display:inline-block;border:3px double #287a58;color:#287a58;padding:8px 14px;font-weight:1000;letter-spacing:.1em;transform:rotate(-3deg);border-radius:8px}
+.small{font-size:.82rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.content{padding:15px}.hero{padding:19px}.character svg{width:72px}.page{min-height:0}.navinner{gap:6px}.navinner .btn{padding:9px 11px}#pageLabel{font-size:.78rem}}
+@media print{body{background:#fff}.top,.footer-nav,.no-print{display:none!important}main{margin:0;padding:0}.page{display:block!important;box-shadow:none;border:1px solid #aaa;page-break-after:always;margin:0 0 12px}.content{padding:14px}.hero{print-color-adjust:exact}}
+
+/* ===== v2: комикс-стиль ===== */
+:root{--ink2:#1b2236}
+.page{border:4px solid var(--ink2)}
+.hero{background:radial-gradient(#ffffff1c 1.6px,transparent 1.7px) 0 0/11px 11px,linear-gradient(115deg,#172844,#3a5578)}
+.hero>*{position:relative;z-index:1}
+.hero h1{text-shadow:3px 3px 0 #b8832f,5px 5px 0 #0a1424;font-family:Georgia,"Times New Roman",serif}
+.hero svg.scene{position:absolute;right:0;bottom:0;height:100%;width:62%;z-index:0;opacity:.9;pointer-events:none}
+.hero .fog{animation:fog 14s linear infinite alternate}
+.hero .bat{animation:bat 9s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translateX(-60px)}}
+@keyframes bat{to{transform:translate(-120px,18px)}}
+.panel,.task,.character{border:2.5px solid var(--ink2);box-shadow:5px 5px 0 #1b223622}
+.task.done{box-shadow:5px 5px 0 #287a5855}
+.bubble{background:#fff;border:3px solid var(--ink2);border-radius:20px;font-size:1.02rem}
+.bubble:before{left:-17px;top:20px;border-width:11px 15px 11px 0;border-color:transparent var(--ink2) transparent transparent}
+.bubble:after{content:"";position:absolute;left:-10px;top:23px;border-width:8px 11px 8px 0;border-style:solid;border-color:transparent #fff transparent transparent}
+.character svg{filter:drop-shadow(3px 4px 0 #1b223633);animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1.5deg)}}
+.choice{border:2.5px solid var(--ink2);transition:.15s}
+.choice:hover{transform:translateX(5px) rotate(-.4deg);box-shadow:4px 4px 0 #1b223622}
+.clue b{background:var(--gold);color:var(--ink2);border:2px solid var(--ink2);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;flex:none;font-size:.8rem}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:4px 0 18px}
+.pnl{position:relative;border:4px solid var(--ink2);background:#0f1c33;box-shadow:6px 6px 0 #1b223644;overflow:hidden;aspect-ratio:1/1.05}
+.pnl:nth-child(1){transform:rotate(-1.2deg)}.pnl:nth-child(2){transform:rotate(.8deg)}.pnl:nth-child(3){transform:rotate(-.6deg)}
+.pnl svg{width:100%;height:100%;display:block}
+.cap{position:absolute;left:0;top:0;background:#ffd86b;color:var(--ink2);border:3px solid var(--ink2);border-top:0;border-left:0;padding:3px 9px;font-size:.78rem;font-weight:900;max-width:92%}
+.sfx{position:absolute;right:8px;bottom:8px;font:900 1.7rem Impact,"Arial Black",sans-serif;color:#ffd86b;-webkit-text-stroke:2px var(--ink2);transform:rotate(-8deg);animation:pop 1.6s ease-in-out infinite}
+@keyframes pop{50%{transform:rotate(-8deg) scale(1.15)}}
+#cartBox{background:linear-gradient(#25395a,#101b32);border:3px solid var(--ink2);border-radius:14px;margin:12px 0;overflow:hidden}
+#cartBox svg{width:100%;display:block}
+#cartMsg{color:#ffd86b;text-align:center;font-weight:900;padding:2px 0 8px}
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:#ffd86b;color:var(--ink2);border:3px solid var(--ink2);border-radius:14px;padding:8px 20px;font-weight:900;font-size:1.2rem;z-index:30;box-shadow:4px 4px 0 #0006;animation:tst 1.5s forwards;pointer-events:none}
+@keyframes tst{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.stamp{animation:stp .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stp{from{transform:rotate(-3deg) scale(3);opacity:0}}
+@media(max-width:700px){.strip{grid-template-columns:1fr}.pnl{aspect-ratio:16/10}.hero svg.scene{width:90%;opacity:.45}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{.strip{display:none}.hero svg.scene{display:none}}
+
+.strip .pnl{opacity:0;transform:rotate(var(--r,0deg)) scale(.6);transition:.55s cubic-bezier(.2,1.5,.4,1);aspect-ratio:1/1}
+.strip .pnl.on{opacity:1;transform:rotate(var(--r,0deg))}
+.strip .pnl:nth-child(odd){--r:-1deg}.strip .pnl:nth-child(even){--r:.9deg}
+.rain{position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 7px,#a8c8ff66 7px 8px);background-size:14px 44px;animation:rain .45s linear infinite;pointer-events:none}
+@keyframes rain{to{background-position:-14px 44px}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:fl 4s infinite;pointer-events:none}
+@keyframes fl{0%,88%,100%{opacity:0}90%{opacity:.9}93%{opacity:.1}95%{opacity:.7}}
+.bb{position:absolute;background:#fff;color:var(--ink2);border:3px solid var(--ink2);border-radius:14px;padding:5px 9px;font-size:.78rem;font-weight:700;line-height:1.25;max-width:78%;z-index:2}
+.bb.b{bottom:10px;left:8px}.bb.t{top:34px;right:8px}
+.eye{animation:eye 3s ease-in-out infinite}@keyframes eye{40%,60%{transform:translateX(7px)}}
+.glow{animation:gl 2s ease-in-out infinite alternate}@keyframes gl{to{opacity:.35}}
+.ctl2{text-align:center;margin:-6px 0 14px}
+.dg{width:100%;height:auto;border:2.5px solid var(--ink2);border-radius:12px;margin:8px 0;background:#13213c}
+
+.strip.mini{margin:10px 0}.strip.mini .pnl{opacity:1;transform:none;aspect-ratio:16/10;border-width:3px}
+.strip .num{position:absolute;right:6px;top:6px;z-index:3;background:#ff7b6b;color:#fff;border:3px solid var(--ink2);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:900}
+.bb{font-size:.92rem}.strip .cap{font-size:.84rem}
+.pnl .big{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:3rem;z-index:1;text-shadow:0 3px 0 #0006}
+.strip.mini .big{font-size:2.3rem;top:30%}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.pc{background:#fff;border:2.5px solid var(--ink2);border-radius:14px;padding:8px 8px 10px;text-align:center;box-shadow:4px 4px 0 #1b223622}
+.pc.bad{background:#fdeeea}
+.pc svg{width:84px;height:auto;display:block;margin:0 auto 4px}
+.pc b{display:block;font-size:.95rem}
+.pc .chip{display:inline-block;margin:3px 0 4px;padding:1px 8px;border-radius:20px;background:#e8edf4;font-size:.72rem;font-weight:900;color:#243958}
+.pc.bad .chip{background:#f3c9c2;color:#87362e}
+.pc small{display:block;line-height:1.3;color:var(--muted)}
+details.panel summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="topline"><div class="brand">🕵️ SHERLOCK HOLMES <span style="color:#e9c477">/ PHYSICS CASE FILE</span></div><span class="case">ІС № 007 · ҚҰПИЯ</span><span class="score">Ұпай: <span id="score">0</span>/10</span></div>
+ <div class="progress"><i id="progress"></i></div>
+</header>
+<main>
+<section class="page active" id="p1">
+ <div class="hero"><div class="eyebrow">London · 1891 · құпия іс</div><h1>Жоғалған жүк<br>және белгісіз күштер</h1><p>Шерлок Холмспен бірге тергеуді баста!</p></div>
+ <div class="content">
+  <div class="grid">
+   <div>
+    <div class="character">
+     <svg viewBox="0 0 120 130" role="img" aria-label="Мультфильмдік детектив"><path d="M23 120Q25 90 45 84L75 84Q98 93 99 120" fill="#263b5b"/><path d="M42 87L60 105 78 87" fill="#f3e8d3"/><path d="M50 99L60 113 70 99" fill="#a9443e"/><ellipse cx="60" cy="57" rx="31" ry="36" fill="#f0c49c"/><path d="M29 48Q28 9 61 13Q91 10 92 49L80 39 40 39Z" fill="#654b38"/><path d="M25 36Q60 3 96 36L91 43Q60 30 30 44Z" fill="#72543b"/><path d="M39 57h14M68 57h14" stroke="#503b31" stroke-width="4" stroke-linecap="round"/><circle cx="47" cy="57" r="4" fill="#202b3c"/><circle cx="74" cy="57" r="4" fill="#202b3c"/><path d="M57 65l-4 8 9 1" stroke="#a56d52" stroke-width="2" fill="none"/><path d="M49 80Q60 85 72 79" stroke="#8d4c3e" stroke-width="3" fill="none"/><path d="M40 76Q60 70 80 76" stroke="#604735" stroke-width="5" fill="none"/><circle cx="91" cy="101" r="13" fill="none" stroke="#d7a84d" stroke-width="5"/><path d="M101 111l12 13" stroke="#d7a84d" stroke-width="6" stroke-linecap="round"/></svg>
+     <div class="bubble"><span class="name">ШЕРЛОК ХОЛМС</span>«Қош келдің, жас көмекші! Лондон қоймасынан маңызды жүк жоғалды. Оқиға орнында арба, екі арқан және бірнеше түсініксіз із бар. Бұл істі физика заңдарын қолданбай шеше алмаймыз».</div>
+    </div>
+    <details class="panel"><summary><b>📋 Ұпай қалай беріледі?</b></summary><table><tr><th>Тапсырма</th><th>Ұпай</th><th>Ұпайды не үшін аласың?</th></tr><tr><td>Тест, 1-сұрақ</td><td><b>1</b></td><td>Бір бағыттағы күштерді қосады: F′ = F₁ + F₂</td></tr><tr><td>Тест, 3-сұрақ</td><td><b>1</b></td><td>Модульдері тең, қарама-қарсы күштердің F′ = 0 екенін біледі</td></tr><tr><td>A1</td><td><b>1</b></td><td>Бір бағыттағы күштердің F′ шамасы мен бағытын есептейді</td></tr><tr><td>A2</td><td><b>1</b></td><td>Қарама-қарсы күштерде азайтып, бағытын үлкен күш жағына қояды</td></tr><tr><td>B1</td><td><b>1</b></td><td>Тұрақты жылдамдықта F′ = 0 деп алып, үйкеліс күшінің шамасы мен бағытын табады</td></tr><tr><td>B2</td><td><b>1</b></td><td>Гук заңымен F(серп) = kΔl табады (см → м), сосын F′ мен бағытын анықтайды</td></tr><tr><td>C1</td><td><b>2</b></td><td>1 ұпай: серпімділік және үйкеліс күшін дұрыс табады (а, ә). 1 ұпай: жаңа жағдайда F′ шамасы мен бағытын табады (б)</td></tr><tr><td>C2</td><td><b>2</b></td><td>1 ұпай: есептеп шындықты айтқан күдіктіні таңдайды. 1 ұпай: күш бұрылғанда жаңа F′ шамасы мен бағытын табады</td></tr><tr><th>Барлығы</th><th>10</th><th></th></tr></table></details><div class="panel gold"><b>Сенің миссияң:</b> айғақтарды зерттеу, күштердің бағытын анықтау, тең әсерлі күшті, үйкеліс және серпімділік күшін есептеу және істі ашу.</div>
+    <p><b>Оқу мақсаттары</b><br>7.2.2.9 – бір түзу бойымен бағытталған күштердің тең әсерлісін табу.<br>Үйкеліс күшін және серпімділік күшін (F = kΔl) есептерде табу.</p>
+   </div>
+   <div class="panel dark"><span class="tag">ТЕРГЕУ КАРТАСЫ</span><h3>Істің кезеңдері</h3>
+    <div class="clue"><b>01</b><span>Оқиға орнын қарау</span></div><div class="clue"><b>02</b><span>Куәгерлердің мәліметі</span></div><div class="clue"><b>03</b><span>Зертхана: күштерді қосу</span></div><div class="clue"><b>04</b><span>Айғақтарды тексеру (A деңгейі)</span></div><div class="clue"><b>05</b><span>Үйкеліс пен серіппе (B деңгейі)</span></div><div class="clue"><b>06</b><span>Айлақтағы жарыс (C деңгейі)</span></div>
+    <p class="note">Ұпай тек белгіленген сұрақтар мен A, B, C есептері үшін беріледі. Барлығы – 10 ұпай.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="page" id="p2">
+ <div class="hero"><div class="eyebrow">Айғақ № 01</div><h1>Оқиға орнын зерттеу</h1><p>Күш дегеніміз не?</p></div>
+ <div class="content">
+  <div class="character"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#e2b47c"/><path d="M20 42Q50 5 80 42" fill="#72543b"/><circle cx="39" cy="48" r="4"/><circle cx="61" cy="48" r="4"/><path d="M40 65Q50 72 60 65" stroke="#8c453a" stroke-width="3" fill="none"/><path d="M20 85Q50 65 80 85" fill="#344b6b"/></svg><div class="bubble"><span class="name">ХОЛМС</span>«Арбаға әсер еткен күштерді түсінуіміз керек. Алдымен күштің физикалық мағынасын еске түсірейік».</div></div>
+  <div class="panel"><h3>Күш – денелердің өзара әрекеттесуін сипаттайтын физикалық шама.</h3>Күш дененің жылдамдығын немесе қозғалыс бағытын өзгерте алады, сондай-ақ денені деформациялайды.<div class="grid"><div><b>Белгіленуі:</b> F<br><b>Өлшем бірлігі:</b> ньютон (Н)<br><b>Түрі:</b> векторлық шама – модулі мен бағыты бар.</div><div class="panel dark"><b>Күшті көрсеткімен белгілейміз:</b><br>Көрсеткінің ұзындығы – күштің шамасы, ал ұшы – бағыты.</div></div></div>
+  <div class="panel gold"><b>Холмстың жазбасы:</b> «Күшті сипаттау үшін оның шамасын ғана емес, бағытын да білу қажет».</div>
+  <div class="task" id="q1"><b>Тергеу сұрағы:</b> Күштің өлшем бірлігі қандай?
+   <button class="choice" onclick="pick('q1',0)">А) Килограмм</button><button class="choice" onclick="pick('q1',1)">Ә) Ньютон</button><button class="choice" onclick="pick('q1',2)">Б) Метр</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p3">
+ <div class="hero"><div class="eyebrow">Айғақ № 02</div><h1>Куәгерлердің мәліметі</h1><p>Күштер бір бағытта ма, әлде қарама-қарсы ма?</p></div>
+ <div class="content">
+  <div class="panel"><b>Куәгер 1:</b> «Екі жұмысшы арбаны бір бағытта итерді».<br><b>Куәгер 2:</b> «Бір жұмысшы арбаны оңға, екіншісі солға тартты».</div>
+  <svg class="diagram" viewBox="0 0 700 250">
+   <text x="20" y="30" font-size="19" font-weight="bold" fill="#263246">1. Бір бағыттағы күштер</text>
+   <rect x="290" y="45" width="70" height="43" rx="8" fill="#b88b42"/><circle cx="305" cy="94" r="9" fill="#263246"/><circle cx="345" cy="94" r="9" fill="#263246"/>
+   <path d="M360 58H500l-18 -10m18 10l-18 10" stroke="#b84b43" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M360 78H570l-18 -10m18 10l-18 10" stroke="#287a9a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="505" y="48" fill="#b84b43" font-size="16">F₁ →</text><text x="575" y="88" fill="#287a9a" font-size="16">F₂ →</text>
+   <text x="20" y="145" font-size="19" font-weight="bold" fill="#263246">2. Қарама-қарсы бағыттағы күштер</text>
+   <rect x="310" y="164" width="70" height="43" rx="8" fill="#b88b42"/><circle cx="325" cy="213" r="9" fill="#263246"/><circle cx="365" cy="213" r="9" fill="#263246"/>
+   <path d="M380 185H570l-18 -10m18 10l-18 10" stroke="#b84b43" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M310 185H130l18 -10m-18 10l18 10" stroke="#287a9a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <text x="575" y="178" fill="#b84b43" font-size="16">F₁ →</text><text x="75" y="178" fill="#287a9a" font-size="16">← F₂</text>
+  </svg>
+  <div class="grid"><div class="panel gold"><b>Бір бағытта:</b><br>Күштердің модульдері қосылады.<br><b>F′ = F₁ + F₂</b></div><div class="panel red"><b>Қарама-қарсы:</b><br>Үлкен күштен кішісі азайтылады. Бағыт үлкен күштің бағытымен болады.<br><b>F′ = |F₁ − F₂|</b></div></div>
+  <div class="task" id="q2"><b>Тергеу сұрағы:</b> 8 Н оңға және 3 Н солға әсер етсе, тең әсерлі күш қай бағытта болады?
+   <button class="choice" onclick="pick('q2',0)">А) Оңға</button><button class="choice" onclick="pick('q2',1)">Ә) Солға</button><button class="choice" onclick="pick('q2',2)">Б) Тең әсерлі күш нөл</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p4">
+ <div class="hero"><div class="eyebrow">Холмстың зертханасы</div><h1>Тең әсерлі күшті есептеу</h1><p>Формулалар, үйкеліс және серпімділік күші</p></div>
+ <div class="content">
+  <div class="panel"><b>Тең әсерлі күш (F′)</b> – бірнеше күштің денеге әсерін бір күшпен алмастырғанда алынатын күш.</div>
+  <div class="grid"><div class="panel gold"><b>Бір бағытта:</b><div style="font-size:1.4rem;font-weight:900;text-align:center">F′ = F₁ + F₂</div></div><div class="panel red"><b>Қарама-қарсы:</b><div style="font-size:1.4rem;font-weight:900;text-align:center">F′ = |F₁ − F₂|</div><small>Бағыты – үлкен күштің бағыты.</small></div></div>
+  <h3>Тең әсерлі күшті табу алгоритмі</h3>
+  <div class="panel dark"><ol><li>Әр күштің бағытын анықта: оңға немесе солға.</li><li>Оңға бағытталған күштерді қос, солға бағытталғандарды да бөлек қос.</li><li>Екі қосындыны салыстыр: үлкенінен кішісін азайт.</li><li>F′ бағыты – үлкен қосындының бағыты. Қосындылар тең болса, F′ = 0.</li></ol></div>
+  <h3>Үйкеліс және серпімділік күші</h3>
+  <div class="grid"><div class="panel gold"><b>Үйкеліс күші (F<sub>үйк</sub>)</b> – дене қозғалғанда пайда болады және <b>қозғалысқа қарсы</b> бағытталады.</div><div class="panel gold"><b>Серпімділік күші (F<sub>серп</sub>)</b> – деформация кезінде пайда болады. Гук заңы: <b>F<sub>серп</sub> = k · Δl</b>, мұндағы k – қатаңдық (Н/м), Δl – ұзаруы (м). 1 см = 0,01 м.</div></div>
+  <div class="panel red"><b>Маңызды:</b> дене <b>тұрақты жылдамдықпен</b> қозғалса немесе тыныштықта тұрса, күштер теңгерілген: <b>F′ = 0</b>. Осыны пайдаланып белгісіз күшті табамыз.</div>
+  <h3>Интерактивті зертхана</h3>
+  <p class="note">Күштердің шамасын және бағытын өзгертіп көр. Жасыл көрсеткі – тең әсерлі күш.</p>
+  <div class="panel">
+   <label>F₁: <b id="v1">300</b> Н <input id="f1" type="range" min="0" max="500" step="50" value="300"></label>
+   <select id="d1"><option value="1">Оңға →</option><option value="-1">Солға ←</option></select>
+   <br><br><label>F₂: <b id="v2">200</b> Н <input id="f2" type="range" min="0" max="500" step="50" value="200"></label>
+   <select id="d2"><option value="1">Оңға →</option><option value="-1" selected>Солға ←</option></select>
+   <svg class="diagram" id="forceModel" viewBox="0 0 700 210" aria-label="Күштердің векторлық моделі"></svg>
+   <div class="panel gold" id="result" aria-live="polite"></div>
+  </div>
+  <div class="task" id="q3"><b>Тергеу сұрағы:</b> Арба тыныштықта тұр, оған бір түзудің бойымен екі күш әсер етеді. Бұл күштер қандай?<button class="choice" onclick="pick('q3',0)">А) Бір бағытта, шамалары тең</button><button class="choice" onclick="pick('q3',1)">Ә) Қарама-қарсы бағытта, модульдері тең</button><button class="choice" onclick="pick('q3',2)">Б) Қарама-қарсы бағытта, модульдері әртүрлі</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p5">
+ <div class="hero"><div class="eyebrow">Тексеру бекеті</div><h1>Алғашқы айғақтарды раста</h1><p>Холмс сенің бақылағыштығыңды тексереді.</p></div>
+ <div class="content">
+  <div class="character"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#e5bd96"/><path d="M16 43Q50 0 84 43L76 35H24Z" fill="#72543b"/><circle cx="38" cy="50" r="4"/><circle cx="62" cy="50" r="4"/><path d="M39 67Q50 73 61 67" stroke="#8d4b3d" stroke-width="3" fill="none"/></svg><div class="bubble"><span class="name">ХОЛМС</span>«Жақсы. Енді бірнеше сұраққа жауап бер. Әр дұрыс жауап бізді шындыққа жақындатады».</div></div>
+  <div class="task" id="q4"><b>1. Бір бағытта 4 Н және 6 Н күш әсер етеді. F′ неге тең?</b><button class="choice" onclick="pick('q4',0)">2 Н</button><button class="choice" onclick="pick('q4',1)">10 Н</button><button class="choice" onclick="pick('q4',2)">24 Н</button><div class="feedback"></div></div>
+  <div class="task" id="q5"><b>2. Қарама-қарсы 12 Н және 7 Н күш әсер етеді. F′ неге тең?</b><button class="choice" onclick="pick('q5',0)">19 Н</button><button class="choice" onclick="pick('q5',1)">5 Н</button><button class="choice" onclick="pick('q5',2)">84 Н</button><div class="feedback"></div></div>
+  <div class="task" id="q6"><b>3. Екі күштің модульдері бірдей, бағыттары қарама-қарсы. Тең әсерлі күш қандай?</b><button class="choice" onclick="pick('q6',0)">0 Н</button><button class="choice" onclick="pick('q6',1)">Екі есе артады</button><button class="choice" onclick="pick('q6',2)">Бағыты белгісіз, шамасы 1 Н</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p6">
+ <div class="hero"><div class="eyebrow">Айғақ № 03 · A деңгейі</div><h1>Қоймадағы арба</h1><p>Қарапайым есептерді шешіп, алғашқы дәлелді тап.</p></div>
+ <div class="content">
+  <div class="character"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#e7bf98"/><path d="M17 42Q50 2 83 42" fill="#72543b"/><circle cx="38" cy="50" r="4"/><circle cx="62" cy="50" r="4"/><path d="M39 67Q50 73 61 67" stroke="#8d4b3d" stroke-width="3" fill="none"/></svg><div class="bubble"><span class="name">ХОЛМС</span>«Қоймадағы арбаға екі жұмысшы бір бағытта күш түсірген. Есепті өзің шығар».</div></div>
+  <div class="task" id="a1"><div class="taskhead"><span class="level">A1 · 1 ұпай</span><b>Бір бағыттағы күштер</b></div><p>Арбаға оңға қарай 150 Н және 250 Н күш әсер етеді. Тең әсерлі күшті тап.</p>F′ = <input id="a1v" type="number" placeholder="Н"> Н, бағыты: <select id="a1d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkTask('a1',400,'Оңға','F′ = 150 + 250 = 400 Н, оңға.')">Жауапты тексеру</button><div class="feedback"></div></div>
+  <div class="task" id="a2"><div class="taskhead"><span class="level">A2 · 1 ұпай</span><b>Қарама-қарсы күштер</b></div><p>Арбаға оңға 500 Н, солға 300 Н күш әсер етеді. Тең әсерлі күшті тап.</p>F′ = <input id="a2v" type="number" placeholder="Н"> Н, бағыты: <select id="a2d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkTask('a2',200,'Оңға','F′ = 500 − 300 = 200 Н, үлкен күш бағытымен – оңға.')">Жауапты тексеру</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p7">
+ <div class="hero"><div class="eyebrow">Айғақ № 04 · B деңгейі</div><h1>Үйкеліс пен серіппе</h1><p>Көрінбейтін күштерді тап!</p></div>
+ <div class="content">
+  <div class="panel gold"><b>📓 Ватсонның күнделігі:</b> «Мориартидің адамдары сандықты Темза айлағына қарай (оңға) сүйреп барады. Холмс көрінбейтін күштерді – үйкеліс пен серпімділікті – есептеп, арбаны тоқтатпақ».</div>
+  <div class="task" id="b1"><div class="taskhead"><span class="level">B1 · 1 ұпай</span><b>Көрінбейтін үйкеліс күші</b></div><p>Арба оңға <b>тұрақты жылдамдықпен</b> жүріп барады. Оңға 280 Н және 340 Н күш тартады, солға Холмс 150 Н күшпен тартады. Арбаға әсер ететін үйкеліс күшінің шамасы мен бағытын тап.</p>F<sub>үйк</sub> = <input id="b1v" type="number" step="any" placeholder="Н"> Н, бағыты: <select id="b1d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkSteps('b1',[[[Number($('b1v').value)===470,'шамасы'],[$('b1d').value==='Солға','бағыты']]],'Тұрақты жылдамдықта F′ = 0. Оңға: 280 + 340 = 620 Н. Солға: 150 + F(үйк). Демек F(үйк) = 620 − 150 = 470 Н. Үйкеліс қозғалысқа қарсы – солға.')">Жауапты тексеру</button><div class="feedback"></div></div>
+  <div class="task" id="b2"><div class="taskhead"><span class="level">B2 · 1 ұпай</span><b>Серіппе күшін тап</b></div><p>Холмс арқанға серіппелі динамометр байлады. Серіппенің қатаңдығы k = 2500 Н/м, ол Δl = 6 см-ге созылды. Серпімділік күші (солға) арбаны тартады, ал оңға 220 Н күш әсер етеді.<br>а) F<sub>серп</sub> = kΔl қанша? (см → м ауыстыр!)<br>ә) Арбаға әсер ететін F′ және оның бағыты қандай?</p>а) F<sub>серп</sub> = <input id="b2a" type="number" step="any" placeholder="Н"> Н<br>ә) F′ = <input id="b2v" type="number" step="any" placeholder="Н"> Н, бағыты: <select id="b2d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkSteps('b2',[[[Number($('b2a').value)===150,'F(серп)'],[Number($('b2v').value)===70,'F′'],[$('b2d').value==='Оңға','бағыты']]],'Δl = 6 см = 0,06 м. F(серп) = 2500 · 0,06 = 150 Н (солға). Оңға 220 Н үлкен: F′ = 220 − 150 = 70 Н, оңға.')">Жауапты тексеру</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p8">
+ <div class="hero"><div class="eyebrow">Соңғы айғақ · C деңгейі</div><h1>Айлақтағы жарыс</h1><p>Арба айлаққа жете ме? Бәрін біріктіріп талда.</p></div>
+ <div class="content">
+  <div class="panel gold"><b>📓 Ватсонның күнделігі:</b> «Таң атып келеді. Арба айлаққа жақын. Холмс арбаға созылатын арқан байлады. Қазір әр Ньютон маңызды!»</div>
+  <div class="task" id="c1"><div class="taskhead"><span class="level">C1 · 2 ұпай</span><b>Моран арқанды тастады</b></div><p>Арба оңға <b>тұрақты жылдамдықпен</b> жүріп барады. Оңға Мориарти 300 Н және Моран 220 Н күшпен тартады. Солға Холмстың серпімді арқаны әсер етеді (k = 1000 Н/м, Δl = 20 см) және үйкеліс бар.<br>а) F<sub>серп</sub> қанша?<br>ә) F<sub>үйк</sub> қанша?<br>Содан кейін Моран арқанды тастады, арба әлі оңға жылжып барады, арқан 30 см-ге дейін созылды (үйкеліс күші өзгермейді).<br>б) Жаңа F′ және оның бағыты қандай?</p>а) F<sub>серп</sub> = <input id="c1a" type="number" step="any" placeholder="Н"> Н<br>ә) F<sub>үйк</sub> = <input id="c1b" type="number" step="any" placeholder="Н"> Н<br>б) F′ = <input id="c1v" type="number" step="any" placeholder="Н"> Н, бағыты: <select id="c1d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkSteps('c1',[[[Number($('c1a').value)===200,'а'],[Number($('c1b').value)===320,'ә']],[[Number($('c1v').value)===320,'б: шамасы'],[$('c1d').value==='Солға','б: бағыты']]],'а) 1000 · 0,2 = 200 Н. ә) Тұрақты жылдамдық: 520 = 200 + F(үйк), F(үйк) = 320 Н. б) Енді оңға 300 Н; солға 1000 · 0,3 = 300 Н және 320 Н = 620 Н. F′ = 320 Н, солға: арба баяулап тоқтайды!')">Жауапты тексеру</button><div class="feedback"></div></div>
+  <div class="task" id="c2"><div class="taskhead"><span class="level">C2 · 2 ұпай</span><b>Кім шындықты айтты?</b></div><p>Холмс: «Арба оңға жылжыды, F′ = 150 Н». Үш күдікті үш түрлі айғақ берді. Тек біреуінің айғағы Холмстың бақылауына сәйкес келеді.</p>
+   <table><tr><th>Күдікті</th><th>Оңға</th><th>Солға</th></tr><tr><td>Мориарти</td><td>300 Н және 200 Н</td><td>350 Н</td></tr><tr><td>Моран</td><td>300 Н</td><td>200 Н және 350 Н</td></tr><tr><td>Милвертон</td><td>500 Н</td><td>250 Н және 200 Н</td></tr></table>
+   <p>1) Шындықты айтқан күдіктіні тап.<br>2) Ол 200 Н күшті (оңға бағытталған) кері бұрса, жаңа F′ қанша болады?</p>
+   1) <select id="c2s"><option value="">Таңда</option><option>Мориарти</option><option>Моран</option><option>Милвертон</option></select><br>2) F′ = <input id="c2v" type="number" step="any" placeholder="Н"> Н, бағыты: <select id="c2d"><option value="">Таңда</option><option>Оңға</option><option>Солға</option></select><br><button class="btn" onclick="checkSteps('c2',[[[$('c2s').value==='Мориарти','1']],[[Number($('c2v').value)===250,'2: шамасы'],[$('c2d').value==='Солға','2: бағыты']]],'Мориарти: 300 + 200 − 350 = 150 Н оңға. Моран – 250 Н солға, Милвертон – 50 Н оңға. Күш бұрылса: оңға 300 Н, солға 200 + 350 = 550 Н, F′ = 250 Н, солға.')">Жауапты тексеру</button><div class="feedback"></div></div>
+ </div>
+</section>
+<section class="page" id="p9">
+ <div class="hero"><div class="eyebrow">Тергеу аяқталуға жақын</div><h1>Істі қалпына келтір</h1><p>Бүгінгі жұмысыңды бағала.</p></div>
+ <div class="content">
+  <div class="character"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#e7bf98"/><path d="M17 42Q50 2 83 42" fill="#72543b"/><circle cx="38" cy="50" r="4"/><circle cx="62" cy="50" r="4"/><path d="M39 67Q50 73 61 67" stroke="#8d4b3d" stroke-width="3" fill="none"/></svg><div class="bubble"><span class="name">ХОЛМС</span>«Нағыз тергеуші өз нәтижесін де талдайды. Қай тұсты жақсы меңгердің, қай тұсты қайталау қажет?»</div></div>
+  <div class="panel"><h3>Өзіңді бағала</h3><div id="reflection">
+   <button class="choice" onclick="reflect(0)">🟢 Тақырыпты түсіндім, есептерді өзім шығара аламын.</button>
+   <button class="choice" onclick="reflect(1)">🟡 Негізін түсіндім, бірақ кейбір есептерде көмек керек.</button>
+   <button class="choice" onclick="reflect(2)">🔴 Тақырыпты тағы қайталауым керек.</button>
+  </div><div class="feedback show good" id="reflectionResult">Өзіңе сәйкес нұсқаны таңда.</div></div>
+  <div class="panel gold"><b>Есте сақта:</b> бір бағыттағы күштер қосылады; қарама-қарсы бағыттағы күштер азайтылады; F′ бағыты үлкен күштің бағытымен бірдей. Тұрақты жылдамдықта F′ = 0. Үйкеліс қозғалысқа қарсы бағытталады. F<sub>серп</sub> = kΔl.</div>
+ </div>
+</section>
+<section class="page" id="p10">
+ <div class="hero"><div class="eyebrow">Case closed</div><h1>Іс ашылды!</h1><p>Тергеудің қорытындысы</p></div>
+ <div class="content">
+  <div style="text-align:center;padding:15px"><div class="stamp">ІС СӘТТІ АЯҚТАЛДЫ</div><h2 style="margin-top:20px">Құттықтаймыз, жас көмекші!</h2><p>Сен Шерлок Холмсқа күштер құпиясын шешуге көмектестің.</p><div style="font-size:2rem;font-weight:1000;color:#a16d21"><span id="finalScore">0</span> / 10 ұпай</div></div>
+  <div class="panel gold"><b>📓 Істің қорытындысы:</b> Мориарти, оның мергені Моран және шантажист Милвертон Темза айлағында ұсталды. Сандықтың ішінен «Аспан Көзі» – алып линза табылды: Мориарти оны Лондонды тыңдайтын құралға айналдырмақ болған. Холмстың есебі қарапайым еді: Ватсонмен қосылған күш арбаның F′ бағытын өзгертті де, арба айлаққа жете алмады. <i>«Элементарно, Ватсон: күштер қосылады, бағыттар шешеді!»</i></div><h3>Бағалау дескрипторлары</h3>
+  <table><tr><th>Тапсырма</th><th>Ұпай</th><th>Ұпайды не үшін аласың?</th></tr><tr><td>Тест, 1-сұрақ</td><td><b>1</b></td><td>Бір бағыттағы күштерді қосады: F′ = F₁ + F₂</td></tr><tr><td>Тест, 3-сұрақ</td><td><b>1</b></td><td>Модульдері тең, қарама-қарсы күштердің F′ = 0 екенін біледі</td></tr><tr><td>A1</td><td><b>1</b></td><td>Бір бағыттағы күштердің F′ шамасы мен бағытын есептейді</td></tr><tr><td>A2</td><td><b>1</b></td><td>Қарама-қарсы күштерде азайтып, бағытын үлкен күш жағына қояды</td></tr><tr><td>B1</td><td><b>1</b></td><td>Тұрақты жылдамдықта F′ = 0 деп алып, үйкеліс күшінің шамасы мен бағытын табады</td></tr><tr><td>B2</td><td><b>1</b></td><td>Гук заңымен F(серп) = kΔl табады (см → м), сосын F′ мен бағытын анықтайды</td></tr><tr><td>C1</td><td><b>2</b></td><td>1 ұпай: серпімділік және үйкеліс күшін дұрыс табады (а, ә). 1 ұпай: жаңа жағдайда F′ шамасы мен бағытын табады (б)</td></tr><tr><td>C2</td><td><b>2</b></td><td>1 ұпай: есептеп шындықты айтқан күдіктіні таңдайды. 1 ұпай: күш бұрылғанда жаңа F′ шамасы мен бағытын табады</td></tr><tr><th>Барлығы</th><th>10</th><th></th></tr></table>
+  <div class="panel dark" id="rank">Нәтиже есептелуде…</div>
+  <p class="no-print"><button class="btn secondary" onclick="window.print()">🖨 Басып шығару / PDF сақтау</button> <button class="btn gold" onclick="resetGame()">Қайта бастау</button></p>
+  <p class="note">Жауаптар осы құрылғының браузерінде сақталады.</p>
+ </div>
+</section>
+</main>
+<div class="footer-nav"><div class="navinner"><button class="btn secondary" id="prev" onclick="go(cur-1)">← Артқа</button><span id="pageLabel">1 / 10</span><div class="spacer"></div><button class="btn" id="next" onclick="go(cur+1)">Келесі →</button></div></div>
+<script>
+const totalPages=10;let cur=1, xp=0, answers={}, completed={};
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('holmes_force_case',JSON.stringify({xp,answers,completed,reflection:window.reflectionChoice}))}catch(e){}}
+function load(){try{let d=JSON.parse(localStorage.getItem('holmes_force_case')||'{}');xp=d.xp||0;answers=d.answers||{};completed=d.completed||{};window.reflectionChoice=d.reflection??null}catch(e){}}
+function update(){ $('score').textContent=xp;$('finalScore').textContent=xp;$('progress').style.width=(cur*10)+'%';$('pageLabel').textContent=cur+' / 10';$('prev').disabled=cur===1;$('next').disabled=cur===10;
+ let max=10;let pct=xp/max;
+ $('rank').textContent=pct>=.85?'🏆 Данышпан тергеуші! Физикалық заңдылықтарды өте жақсы меңгердің.':pct>=.6?'🔎 Тәжірибелі көмекші! Негізгі заңдылықтарды түсіндің.':'📘 Жас тергеуші! Теорияны қайталап, тапсырмаларды қайта орында.';
+}
+function go(n){if(n<1||n>10)return;cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n-1));update();window.scrollTo({top:0,behavior:'smooth'});}
+function addXP(id,points){if(!completed[id]){completed[id]=true;xp+=points;}save();update();}
+function feedback(el,good,msg){let f=el.querySelector('.feedback');f.className='feedback show '+(good?'good':'bad');f.textContent=msg;}
+const quizAnswers={q1:1,q2:0,q3:1,q4:1,q5:1,q6:0};
+function pick(id,n){let el=$(id);if(completed[id])return;let ok=quizAnswers[id]===n;el.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('selected',i===n));if(ok){feedback(el,true,'✓ Дұрыс! Айғақ расталды.');addXP(id,1);}else{feedback(el,false,'Әзірге дұрыс емес. Формуланы және күштердің бағытын қайта қара.');}}
+function checkTask(id,expected,direction,explanation){let el=$(id);if(completed[id])return;let v=Number($(id+'v').value);let d=direction?$(id+'d').value:null;let ok=Number.isFinite(v)&&Math.abs(v-expected)<0.001&&(!direction||d===direction);if(ok){feedback(el,true,'✓ Дұрыс! '+explanation);addXP(id,id.startsWith('c')?3:(id.startsWith('b')?2:1));}else{feedback(el,false,'Әзірге дұрыс емес. Шаманы және бағытты қайта тексер.');}}
+function checkMulti(id,expected,explanation){let el=$(id);if(completed[id])return;let ok=expected.every((v,i)=>Math.abs(Number($(id+(i===0?'v':'w')).value)-v)<0.001);if(ok){feedback(el,true,'✓ Дұрыс! '+explanation);addXP(id,2);}else feedback(el,false,'Әзірге дұрыс емес. Күштердің бағытын қайта тексер.');}
+function reflect(n){window.reflectionChoice=n;document.querySelectorAll('#reflection .choice').forEach((b,i)=>b.classList.toggle('selected',i===n));$('reflectionResult').textContent=['Өте жақсы! Сен тақырыпты меңгердің.','Жақсы! Қиын болған есептерді тағы бір рет қарап шық.','Ештеңе етпейді. 2–4-кезеңдегі түсіндірмелерді қайтала.'][n];save();}
+function model(){let f1=+ $('f1').value,f2=+$('f2').value,d1=+$('d1').value,d2=+$('d2').value;let a=f1*d1,b=f2*d2,r=a+b;$('v1').textContent=f1;$('v2').textContent=f2;
+ const cx=350,scale=.42;function arrow(y,v,color,label){if(v===0)return `<circle cx="${cx}" cy="${y}" r="5" fill="${color}"/><text x="${cx+10}" y="${y-12}" fill="${color}" font-size="15">${label}=0 Н</text>`;let end=cx+v*scale,head=end>cx?end-13:end+13;let start=end>cx?cx:cx;return `<line x1="${start}" y1="${y}" x2="${end}" y2="${y}" stroke="${color}" stroke-width="7" stroke-linecap="round"/><path d="${end>cx?`M${end-15} ${y-9}L${end} ${y}L${end-15} ${y+9}`:`M${end+15} ${y-9}L${end} ${y}L${end+15} ${y+9}`}" fill="none" stroke="${color}" stroke-width="6" stroke-linejoin="round"/><text x="${end+(end>cx?8:-8)}" y="${y-12}" text-anchor="${end>cx?'start':'end'}" fill="${color}" font-size="15">${label}=${Math.abs(v)} Н</text>`}
+ $('forceModel').innerHTML=`<line x1="${cx}" y1="20" x2="${cx}" y2="195" stroke="#8190a5" stroke-dasharray="5 5"/><text x="15" y="20" fill="#263246" font-size="14">← Солға</text><text x="615" y="20" fill="#263246" font-size="14">Оңға →</text>${arrow(65,a,'#b84b43','F₁')}${arrow(115,b,'#287a9a','F₂')}${arrow(165,r,'#287a58','F′')}`;
+ $('result').textContent=r===0?'F′ = 0 Н. Күштер теңгерілген.':`F′ = ${Math.abs(r)} Н, ${r>0?'оңға':'солға'}. ${a*b>=0?'Бір бағыттағы күштер қосылды.':'Қарама-қарсы күштер азайтылды.'}`;
+}
+['f1','f2','d1','d2'].forEach(id=>$(id).addEventListener('input',model));
+function checkCustom(id,ok,expl){let el=$(id);if(completed[id])return;if(ok){feedback(el,true,'✓ Дұрыс! '+expl);addXP(id,PT[id]);}else feedback(el,false,'Әзірге дұрыс емес. Оңға және солға бағытталған күштерді жеке қосып, қадамдап есепте.');}
+function resetGame(){if(confirm('Барлық ұпай мен жауапты өшіріп, істі қайта бастайсыз ба?')){localStorage.removeItem('holmes_force_case');location.reload();}}
+load();model();update();go(1);
+
+/* ===== v2: графика ===== */
+const INK='#1b2236',SW=`stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+const F=(sk,brow,mouth,eye)=>`<rect x="50" y="78" width="20" height="14" fill="${sk}" ${SW}/><ellipse cx="31" cy="60" rx="5" ry="8" fill="${sk}" ${SW}/><ellipse cx="89" cy="60" rx="5" ry="8" fill="${sk}" ${SW}/><ellipse cx="60" cy="58" rx="28" ry="32" fill="${sk}" ${SW}/><ellipse cx="49" cy="58" rx="8" ry="6.5" fill="#fff" ${SW}/><ellipse cx="71" cy="58" rx="8" ry="6.5" fill="#fff" ${SW}/><circle cx="50" cy="58" r="3.8" fill="${eye||INK}"/><circle cx="70" cy="58" r="3.8" fill="${eye||INK}"/><circle cx="51" cy="57" r="1.6" fill="#fff"/><circle cx="71" cy="57" r="1.6" fill="#fff"/>${brow}<path d="M60 60L56 72Q60 74 64 72" fill="#0000000f" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>${mouth}<ellipse cx="41" cy="68" rx="5" ry="3" fill="#e8806a" opacity=".3"/><ellipse cx="79" cy="68" rx="5" ry="3" fill="#e8806a" opacity=".3"/>`;
+const BR=(w,c)=>`<path d="M41 ${50-w/3}L56 52M79 ${50-w/3}L64 52" stroke="${c||INK}" stroke-width="3.2" stroke-linecap="round"/>`;
+const holmes=()=>`<svg viewBox="0 0 120 130" role="img" aria-label="Шерлок Холмс"><path d="M8 130Q12 90 44 84H76Q108 90 112 130Z" fill="#4a3b2a" ${SW}/><path d="M44 86L60 112 76 86" fill="#f3e8d3" ${SW}/><path d="M52 97L60 101 68 97V106L60 102 52 106Z" fill="#a9443e" ${SW}/>${F('#f0c49c',BR(3),'<path d="M52 82Q60 85 69 79" fill="none" stroke="#8c453a" stroke-width="3" stroke-linecap="round"/>')}<path d="M30 46Q28 10 60 8Q92 10 90 46Q78 34 60 36Q42 34 30 46Z" fill="#9a8458" ${SW}/><path d="M44 14V34M60 10V35M76 14V34M34 26H86" stroke="#6b5a3a" stroke-width="2"/><path d="M26 46Q16 52 24 68M94 46Q104 52 96 68" fill="#9a8458" ${SW}/><path d="M68 83H92" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/><path d="M90 82Q99 82 99 72L94 72Z" fill="#5a3a22" ${SW}/><circle cx="22" cy="106" r="13" fill="#cfeaff99" stroke="#d49a34" stroke-width="5"/><path d="M31 115L42 127" stroke="#d49a34" stroke-width="6" stroke-linecap="round"/></svg>`;
+const watson=()=>`<svg viewBox="0 0 120 130" role="img" aria-label="Доктор Ватсон"><path d="M14 130Q16 92 44 86H76Q104 92 106 130Z" fill="#7a5a3c" ${SW}/><path d="M44 88L60 112 76 88" fill="#e9dcc0" ${SW}/><path d="M60 100V130" stroke="${INK}" stroke-width="2"/><path d="M70 112Q84 116 90 124" fill="none" stroke="#d7a84d" stroke-width="2.5"/><circle cx="90" cy="124" r="3.5" fill="#d7a84d"/><path d="M54 98H66L64 110H56Z" fill="#2a6a52"/>${F('#f1c8a2',BR(1,'#6b4a2a'),'<path d="M52 84Q60 88 68 84" fill="none" stroke="#8c453a" stroke-width="3" stroke-linecap="round"/>')}<path d="M38 74Q60 64 82 74Q72 86 60 77Q48 86 38 74Z" fill="#8a5b34" ${SW}/><path d="M32 40Q36 28 60 28Q84 28 88 40Q78 34 60 36Q42 34 32 40Z" fill="#8a5b34" ${SW}/><ellipse cx="60" cy="27" rx="35" ry="6" fill="#2b2b3b" ${SW}/><path d="M38 27Q40 6 60 6Q80 6 82 27Z" fill="#2b2b3b" ${SW}/><path d="M39 22H81" stroke="#6b4a3a" stroke-width="3"/></svg>`;
+
+const moriarty=()=>`<svg viewBox="0 0 120 130" role="img" aria-label="Профессор Мориарти"><path d="M12 130Q16 92 44 86H76Q104 92 108 130Z" fill="#17172a" ${SW}/><path d="M42 84L60 110 78 84V78H42Z" fill="#f3e8d3" ${SW}/><path d="M50 100L60 94 70 100 60 106Z" fill="#8a1c1c" ${SW}/>${F('#e3c9ac',BR(5),'<path d="M50 81Q60 88 70 81" fill="none" stroke="#8c453a" stroke-width="3.5" stroke-linecap="round"/>')}<path d="M32 62Q24 40 36 28L42 56Z" fill="#8a8a96" ${SW}/><path d="M88 62Q96 40 84 28L78 56Z" fill="#8a8a96" ${SW}/><path d="M36 28Q60 8 84 28Q70 20 60 22Q50 20 36 28Z" fill="#e3c9ac" ${SW}/><path d="M44 40Q50 36 56 40" fill="none" stroke="#0003" stroke-width="2"/><path d="M82 100l8 14" stroke="#d7a84d" stroke-width="3"/></svg>`;
+const moran=()=>`<svg viewBox="0 0 120 130" role="img" aria-label="Полковник Моран"><path d="M14 130Q16 92 44 86H76Q104 92 106 130Z" fill="#5d6b3f" ${SW}/><path d="M44 86L60 108 76 86" fill="#e6dcc2" ${SW}/><path d="M60 88V130" stroke="${INK}" stroke-width="2"/><circle cx="46" cy="108" r="3.2" fill="#d7a84d"/><circle cx="76" cy="104" r="3.2" fill="#d7a84d"/><path d="M96 84L34 130" stroke="#4a2f1b" stroke-width="6"/>${F('#e0b088',BR(-1,'#4a2f1b'),'<path d="M52 83Q60 85 68 82" fill="none" stroke="#7a3a30" stroke-width="3" stroke-linecap="round"/>')}<path d="M36 76Q48 68 60 74Q72 68 84 76Q72 84 60 79Q48 84 36 76Z" fill="#6b3d1c" ${SW}/><path d="M30 44Q30 16 60 14Q90 16 90 44Q60 34 30 44Z" fill="#6b7a45" ${SW}/><path d="M26 44H96" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="26" r="4" fill="#d7a84d"/></svg>`;
+const milverton=()=>`<svg viewBox="0 0 120 130" role="img" aria-label="Милвертон"><path d="M14 130Q18 92 46 86H74Q102 92 106 130Z" fill="#5b3a7a" ${SW}/><path d="M44 88L60 110 76 88" fill="#f3e8d3" ${SW}/><path d="M54 98H66L64 112H56Z" fill="#d7a84d"/>${F('#f3cca6',BR(0),'<path d="M46 80Q62 90 78 76" fill="none" stroke="#8c453a" stroke-width="3.5" stroke-linecap="round"/>')}<circle cx="49" cy="58" r="9" fill="#cfeaff55" stroke="#d49a34" stroke-width="3"/><circle cx="71" cy="58" r="9" fill="#cfeaff55" stroke="#d49a34" stroke-width="3"/><path d="M58 58H62" stroke="#d49a34" stroke-width="3"/><path d="M30 52Q26 16 60 15Q94 16 90 52Q78 30 60 32Q42 30 30 52Z" fill="#15151f" ${SW}/><path d="M42 22Q54 18 64 24" fill="none" stroke="#fff4" stroke-width="2.5"/><g transform="rotate(-10 96 112)"><rect x="82" y="102" width="28" height="20" rx="2" fill="#fff" ${SW}/><path d="M82 102L96 114 110 102" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="96" cy="114" r="3.5" fill="#b32020"/></g></svg>`;
+document.querySelectorAll('.character').forEach(c=>{const n=(c.querySelector('.name')||{}).textContent||'';const sv=c.querySelector('svg');if(!sv)return;if(/ХОЛМС/i.test(n))sv.outerHTML=holmes();else if(/ВАТСОН/i.test(n))sv.outerHTML=watson()});
+const scene=`<svg class="scene" viewBox="0 0 420 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="330" cy="38" r="40" fill="#ffe9a8" opacity=".15"/><circle cx="330" cy="38" r="22" fill="#ffe9a8"/><circle cx="338" cy="32" r="22" fill="#2a4264"/><g fill="#0c1628"><rect x="20" y="86" width="40" height="64"/><rect x="66" y="70" width="30" height="80"/><rect x="100" y="96" width="50" height="54"/><rect x="250" y="80" width="46" height="70"/><rect x="300" y="100" width="60" height="50"/><rect x="364" y="74" width="40" height="76"/><rect x="176" y="40" width="30" height="110"/><path d="M176 40L191 14 206 40Z"/></g><circle cx="191" cy="58" r="9" fill="#ffe9a8"/><path d="M191 58V52M191 58H196" stroke="#0c1628" stroke-width="2"/><g fill="#ffd86b"><rect x="30" y="100" width="6" height="8"/><rect x="44" y="116" width="6" height="8"/><rect x="74" y="88" width="6" height="8"/><rect x="262" y="96" width="6" height="8"/><rect x="376" y="92" width="6" height="8"/><rect x="316" y="116" width="6" height="8"/></g><g class="bat" fill="#0c1628"><path d="M250 30q8-12 16 0q8-12 16 0q-8-4-16 6q-8-10-16-6Z"/></g><g class="fog" fill="#fff" opacity=".13"><ellipse cx="120" cy="140" rx="110" ry="14"/><ellipse cx="330" cy="132" rx="120" ry="16"/><ellipse cx="450" cy="142" rx="100" ry="12"/></g></svg>`;
+document.querySelectorAll('.hero').forEach(h=>h.insertAdjacentHTML('afterbegin',scene));
+// комикс-жолақ (1-бет)
+const strip=`<div class="strip"><div class="pnl"><span class="cap">Түн. Лондон қоймасы…</span><svg viewBox="0 0 200 210"><rect width="200" height="210" fill="#0f1c33"/><circle cx="150" cy="45" r="20" fill="#ffe9a8"/><circle cx="158" cy="40" r="19" fill="#0f1c33"/><rect x="20" y="95" width="120" height="115" fill="#2a3f60" ${SW}/><path d="M12 95L80 55 148 95Z" fill="#1b2a47" ${SW}/><rect x="40" y="120" width="26" height="30" fill="#ffd86b" ${SW}/><rect x="90" y="150" width="34" height="60" fill="#5a3a22" ${SW}/><rect x="0" y="190" width="200" height="20" fill="#0a1424"/></svg><span class="sfx">КРЭК!</span></div><div class="pnl"><span class="cap">Арба… екі арқан…</span><svg viewBox="0 0 200 210"><rect width="200" height="210" fill="#3b4f72"/><rect y="150" width="200" height="60" fill="#27384f"/><rect x="70" y="100" width="64" height="40" rx="5" fill="#b88b42" ${SW}/><circle cx="84" cy="146" r="10" fill="#e8edf4" ${SW}/><circle cx="122" cy="146" r="10" fill="#e8edf4" ${SW}/><path d="M134 118H184M70 118H18" ${SW} fill="none"/><path d="M184 118l-10-8m10 8l-10 8M18 118l10-8m-10 8l10 8" stroke="#ff7b6b" stroke-width="5" fill="none"/><text x="96" y="80" font-size="40" font-weight="900" fill="#ffd86b" stroke="${INK}" stroke-width="2">?</text></svg><span class="sfx">ТАРТ!</span></div><div class="pnl"><span class="cap">Холмс: «Элементарно!»</span><div style="position:absolute;inset:0;background:#e9d9b4;display:grid;place-items:end center"><div style="width:78%">${holmes()}</div></div><span class="sfx">АҺА!</span></div></div>`;
+
+// қимылдайтын арба (4-бет)
+document.getElementById('result').insertAdjacentHTML('beforebegin',`<div id="cartBox"><svg viewBox="0 0 700 170" aria-label="Арба моделі"><g id="gnd"></g><rect y="128" width="700" height="42" fill="#0a1424" opacity=".55"/><g id="cart"><rect x="300" y="70" width="100" height="50" rx="8" fill="#b88b42" ${SW}/><path d="M312 70V120M388 70V120" stroke="#8a6320" stroke-width="3"/><g id="w1"><circle cx="322" cy="124" r="13" fill="#e8edf4" ${SW}/><path d="M322 111V137M309 124H335" stroke="${INK}" stroke-width="3"/></g><g id="w2"><circle cx="380" cy="124" r="13" fill="#e8edf4" ${SW}/><path d="M380 111V137M367 124H393" stroke="${INK}" stroke-width="3"/></g></g></svg><div id="cartMsg"></div></div>`);
+let off=0,ang=0;const gn=document.getElementById('gnd');for(let i=0;i<16;i++)gn.insertAdjacentHTML('beforeend',`<rect x="${i*60}" y="140" width="30" height="5" fill="#ffffff55"/>`);
+function cartR(){return(+f1.value*+d1.value)+(+f2.value*+d2.value)}
+function loop(){if(cur===4){const r=cartR(),v=r/500*7;off=(off-v)%60;ang+=v*5;gn.setAttribute('transform',`translate(${off},0)`);['w1','w2'].forEach((i,k)=>document.getElementById(i).setAttribute('transform',`rotate(${ang} ${k?380:322} 124)`));document.getElementById('cartMsg').textContent=r===0?'Күштер теңгерілді: арба тыныштықта 🛑':(r>0?'Арба оңға жылжиды ➡️':'Арба солға жылжиды ⬅️')+' · F′ = '+Math.abs(r)+' Н'}requestAnimationFrame(loop)}loop();
+// ұпай, конфетти
+function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement('span');s.textContent=['⭐','🔍','✨','🎩'][i%4];s.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${Math.min(Math.max(r.top+30,90),innerHeight-120)}px;font-size:22px;z-index:40;pointer-events:none`;document.body.appendChild(s);const a=Math.random()*6.28,d=60+Math.random()*90;s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) rotate(${Math.random()*360}deg)`,opacity:0}],{duration:900,easing:'ease-out'}).onfinish=()=>s.remove()}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+const _fb=feedback;feedback=function(el,g,m){_fb(el,g,m);if(g&&!el.dataset.b){el.dataset.b=1;burst(el)}};
+const _ax=addXP;addXP=function(id,p){const w=completed[id];_ax(id,p);if(!w)toast('+'+p+' XP 🔍')};
+
+/* ===== v3: сюжет, 10 ұпай, суреттер ===== */
+const pn=(cap,inner,x)=>`<div class="pnl"><span class="cap">${cap}</span>${inner}${x||''}</div>`;
+const P=(bg,body)=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/>${body}</svg>`;
+const story=`<div class="strip" id="story">`+
+pn('Лондон, 1891. Түн, дауыл…',P('#0b1226',`<circle cx="150" cy="40" r="16" fill="#ffe9a8" class="glow"/><path d="M0 200V120L40 100V80H60V100L110 90V60H125V90L200 110V200Z" fill="#05080f"/><rect x="132" y="130" width="14" height="18" fill="#ffd86b" class="glow"/><rect x="70" y="130" width="14" height="18" fill="#ffd86b" class="glow"/>`),'<div class="rain"></div><div class="flash"></div><span class="sfx">ГҮМ!</span>')+
+pn('Қойма ішінде…',P('#1c2a45',`<rect y="150" width="200" height="50" fill="#0f1a2e"/><rect x="95" y="110" width="60" height="40" fill="none" stroke="#ffd86b" stroke-width="3" stroke-dasharray="6 5"/><text x="116" y="140" font-size="28" fill="#ffd86b" font-weight="900">?</text>`),`<div style="position:absolute;left:4px;bottom:0;width:42%">${watson()}</div><div class="bb t">Холмс мырза! Сандық жоғалып кетті!</div>`)+
+pn('Көлеңкеден…',P('#05070d',`<circle cx="100" cy="95" r="62" fill="#ffd86b" opacity=".18" class="glow"/><circle cx="100" cy="95" r="48" fill="#cfeaff" stroke="#d49a34" stroke-width="9"/><ellipse cx="100" cy="95" rx="30" ry="22" fill="#fff"/><circle cx="100" cy="95" r="12" fill="#b32020" class="eye"/><circle cx="100" cy="95" r="5" fill="#000" class="eye"/><path d="M136 130L170 175" stroke="#d49a34" stroke-width="12" stroke-linecap="round"/>`),'<div class="bb b">Мен… бәрін көріп тұрмын…</div>')+
+pn('Ізді қуалап…',P('#1a2438',`<rect y="140" width="200" height="60" fill="#0e1727"/><g fill="#6e7f9c"><ellipse cx="30" cy="165" rx="6" ry="10"/><ellipse cx="62" cy="180" rx="6" ry="10"/><ellipse cx="94" cy="162" rx="6" ry="10"/><ellipse cx="126" cy="178" rx="6" ry="10"/></g><rect x="130" y="95" width="56" height="36" rx="5" fill="#b88b42" ${SW}/><circle cx="142" cy="136" r="9" fill="#e8edf4" ${SW}/><circle cx="174" cy="136" r="9" fill="#e8edf4" ${SW}/>`),'<div class="bb t">Арбаға екі арқан байланған!</div>')+
+pn('Жұмбақ арба',P('#33466a',`<rect y="150" width="200" height="50" fill="#1f2f4a"/><rect x="72" y="95" width="56" height="38" rx="5" fill="#b88b42" ${SW}/><circle cx="86" cy="138" r="9" fill="#e8edf4" ${SW}/><circle cx="114" cy="138" r="9" fill="#e8edf4" ${SW}/><path d="M128 112H188M72 112H12" stroke="#ff7b6b" stroke-width="6"/><path d="M188 112l-12-9m12 9l-12 9M12 112l12-9m-12 9l12 9" stroke="#ff7b6b" stroke-width="6" fill="none"/>`),'<div class="bb b">Екі күш бар, бірақ арба қозғалмады…</div><span class="sfx">ТАРТ!</span>')+
+pn('Тергеу басталды!',`<div style="position:absolute;inset:0;background:#e9d9b4;display:grid;place-items:end center"><div style="width:62%">${holmes()}</div></div>`,'<div class="bb t">Күштерді қоссақ – құпия ашылады. Көмектесесің бе?</div>')+
+`</div><div class="ctl2 no-print"><button class="btn gold" onclick="playStory()">↻ Комиксті қайта көру</button></div>`;
+document.querySelector('#p1 .content').insertAdjacentHTML('afterbegin',story);
+let stT=[];function playStory(){stT.forEach(clearTimeout);stT=[];const ps=[...document.querySelectorAll('#story .pnl')];ps.forEach(p=>p.classList.remove('on'));ps.forEach((p,i)=>stT.push(setTimeout(()=>p.classList.add('on'),400+i*1500)))}
+playStory();
+// сызбалар
+function dg(fs,sc,o){o=o||{};const k=40/sc,cx=300;let y={1:0,'-1':0},a='';
+fs.forEach(f=>{const d=Math.sign(f.v),yy=82+y[d]*20;y[d]++;const x0=d>0?cx+50:cx-50,x1=x0+f.v*k,tx=(x0+x1)/2;
+a+=`<path d="M${x0} ${yy}H${x1}" stroke="${f.c||'#ff7b6b'}" stroke-width="7" stroke-linecap="round" ${f.dash?'stroke-dasharray="9 7"':''}/><path d="M${x1+(d>0?-13:13)} ${yy-9}L${x1} ${yy}L${x1+(d>0?-13:13)} ${yy+9}" fill="none" stroke="${f.c||'#ff7b6b'}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><text x="${tx}" y="${yy-10}" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">${f.t}</text>`});
+if(o.q)a+=`<text x="${cx}" y="62" font-size="26" fill="#ffd86b" text-anchor="middle" font-weight="900">F′ = ?</text>`;
+return `<svg class="dg" viewBox="0 0 600 170" aria-hidden="true"><circle cx="540" cy="30" r="14" fill="#ffe9a8" class="glow"/><rect y="132" width="600" height="38" fill="#0a1424"/><rect x="250" y="62" width="100" height="52" rx="8" fill="#b88b42" ${SW}/><path d="M264 62V114M336 62V114" stroke="#8a6320" stroke-width="3"/><circle cx="276" cy="120" r="13" fill="#e8edf4" ${SW}/><circle cx="324" cy="120" r="13" fill="#e8edf4" ${SW}/>${a}</svg>`}
+const C1='#ff7b6b',C2='#6fd0ff',C3='#ffd86b';
+const DG={a1:dg([{v:150,t:'150 Н',c:C1},{v:250,t:'250 Н',c:C2}],100),a2:dg([{v:500,t:'500 Н',c:C1},{v:-300,t:'300 Н',c:C2}],100),b1:dg([{v:280,t:'280 Н',c:C1},{v:340,t:'340 Н',c:C3},{v:-150,t:'Холмс 150 Н',c:C2},{v:-300,t:'F(үйк) = ?',c:'#9be37b',dash:1}],100),b2:dg([{v:220,t:'220 Н',c:C1},{v:-300,t:'F(серп) = ?',c:'#9be37b',dash:1}],100),c1:dg([{v:300,t:'Мориарти 300 Н',c:C1},{v:220,t:'Моран 220 Н',c:C3},{v:-200,t:'серіппе = ?',c:C2,dash:1},{v:-300,t:'F(үйк) = ?',c:'#9be37b',dash:1}],100)};
+Object.keys(DG).forEach(id=>{const e=document.getElementById(id);if(e)e.querySelector('p').insertAdjacentHTML('beforebegin',DG[id])});
+// 10 ұпай
+const PT={q4:1,q6:1,a1:1,a2:1,b1:1,b2:1,c1:2,c2:2};
+const _a2=addXP;addXP=function(id,p){const w=completed[id],n=PT[id]||0;_ax_noToast(id,n)};
+function _ax_noToast(id,n){if(!completed[id]){completed[id]=true;xp+=n;if(n)toast('+'+n+' ұпай 🔍')}save();update()}
+
+/* ===== v5 ===== */
+document.getElementById('story').remove();document.querySelector('#p1 .ctl2').remove();
+const sv=(bg,b)=>`<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="${bg}"/>${b}</svg>`;
+const cp=(n,cap,inner,x)=>`<div class="pnl"><span class="cap">${cap}</span><span class="num">${n}</span>${inner}${x||''}</div>`;
+const cart=(x,y,ex)=>`<g transform="translate(${x},${y})"><rect width="56" height="38" rx="5" fill="#b88b42" ${SW}/><circle cx="14" cy="42" r="9" fill="#e8edf4" ${SW}/><circle cx="42" cy="42" r="9" fill="#e8edf4" ${SW}/>${ex||''}</g>`;
+const arr=(x1,x2,y,c,t)=>`<path d="M${x1} ${y}H${x2}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="M${x2+(x2>x1?-11:11)} ${y-8}L${x2} ${y}L${x2+(x2>x1?-11:11)} ${y+8}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="${(x1+x2)/2}" y="${y-9}" fill="#fff" font-size="15" font-weight="900" text-anchor="middle">${t}</text>`;
+const story2=`<div class="strip" id="story">`+
+cp(1,'Лондон. Түн. Дауыл.',sv('#0b1226','<circle cx="150" cy="40" r="16" fill="#ffe9a8" class="glow"/><path d="M0 200V120L40 100V80H60V100L110 90V60H125V90L200 110V200Z" fill="#05080f"/><rect x="132" y="130" width="14" height="18" fill="#ffd86b" class="glow"/>')+'<div class="rain"></div><div class="flash"></div>','<span class="sfx">ГҮМ!</span>')+
+cp(2,'Қойма. Сандық жоқ!',sv('#1c2a45','<rect y="150" width="200" height="50" fill="#0f1a2e"/><rect x="100" y="115" width="60" height="36" fill="none" stroke="#ffd86b" stroke-width="3" stroke-dasharray="6 5"/><text x="122" y="141" font-size="26" fill="#ffd86b" font-weight="900">?</text>')+`<div style="position:absolute;left:2px;bottom:0;width:40%">${watson()}</div>`,'<div class="bb t">Холмс мырза! «Аспан Көзі» сандығы жоғалды!</div>')+
+cp(3,'Профессор Мориарти',sv('#05070d','<circle cx="100" cy="90" r="62" fill="#ffd86b" opacity=".14" class="glow"/>')+`<div style="position:absolute;left:4%;bottom:0;width:62%">${moriarty()}</div>`,'<div class="bb t">Мен – Мориарти, қылмыскерлер басшысы. «Аспан Көзі» енді менде!</div>')+
+cp(4,'Полковник Моран',sv('#1a2438','<rect y="150" width="200" height="50" fill="#0e1727"/>'+cart(118,112,'<path d="M0 18H-36" stroke="#ff7b6b" stroke-width="4"/>'))+`<div style="position:absolute;left:0;bottom:0;width:40%">${moran()}</div>`,'<div class="bb t">Мен – Моран, Мориартидің мергені. Сандықты мен сүйреймін!</div>')+
+cp(5,'Жұмбақ: арба тұр!',sv('#33466a','<rect y="150" width="200" height="50" fill="#1f2f4a"/>'+cart(72,98)+arr(128,190,115,'#ff7b6b','F₁')+arr(72,10,115,'#6fd0ff','F₂')+'<text x="92" y="75" font-size="34" fill="#ffd86b" font-weight="900">?</text>'),'<div class="bb b">Екі күш бар, бірақ арба қозғалмайды. Неге?</div><span class="sfx">ТАРТ!</span>')+
+cp(6,'Тергеу басталды!',`<div style="position:absolute;inset:0;background:#e9d9b4;display:grid;place-items:end center"><div style="width:60%">${holmes()}</div></div>`,'<div class="bb t">Күштердің шамасы мен бағытын салыстырайық. Көмектесесің бе?</div>')+
+`</div><div class="ctl2 no-print"><button class="btn gold" onclick="playStory()">↻ Комиксті қайта көру</button></div>`;
+document.querySelector('#p1 .content').insertAdjacentHTML('afterbegin',story2);playStory();
+// мини-комикстер
+const mc=a=>`<div class="strip mini">`+a.map(p=>`<div class="pnl" style="background:${p[3]}"><span class="cap">${p[0]}</span><div class="big">${p[1]}</div><div class="bb b">${p[2]}</div></div>`).join('')+`</div>`;
+const gnd=(d,spl)=>`<rect y="98" width="1400" height="32" fill="#0a1424"/><g><animateTransform attributeName="transform" type="translate" from="0 0" to="-300 0" dur="${d}s" repeatCount="indefinite"${spl?' calcMode="spline" keyTimes="0;1" keySplines=".1 .7 .3 1"':''}/>${Array.from({length:24},(_,i)=>`<rect x="${i*60}" y="112" width="30" height="5" fill="#ffffff66"/>`).join('')}</g>`;
+const crt=(x,ex)=>`<g transform="translate(${x},50)">${ex||''}<rect width="100" height="46" rx="8" fill="#b88b42" ${SW}/><circle cx="24" cy="52" r="13" fill="#e8edf4" ${SW}/><circle cx="76" cy="52" r="13" fill="#e8edf4" ${SW}/></g>`;
+const zig=(a,b)=>{let p=`M${a} 72`,n=10,w=(b-a)/n;for(let i=1;i<=n;i++)p+=`L${a+w*(i-.5)} ${i%2?58:86}`;return p+`L${b} 72`};
+const anim=k=>{let body;if(k==='spring')body=`<rect x="10" y="40" width="12" height="60" fill="#8a6320" ${SW}/><path d="${zig(22,230)}" fill="none" stroke="#9be37b" stroke-width="4"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="${zig(22,230)};${zig(22,270)};${zig(22,230)}"/></path><g><animateTransform attributeName="transform" type="translate" values="0 0;40 0;0 0" dur="2.4s" repeatCount="indefinite"/>${crt(230)}</g><text x="300" y="30" fill="#ffd86b" font-size="17" font-weight="900">F(серп) = kΔl</text>`;else body=gnd(k==='slow'?5:1)+crt(250)+`<text x="20" y="28" fill="#ffd86b" font-size="17" font-weight="900">${k==='slow'?'Арба баяулап барады…':'v = const → F′ = 0'}</text><path d="M360 72H470" stroke="#ff7b6b" stroke-width="6"/><path d="M458 63L470 72 458 81" fill="none" stroke="#ff7b6b" stroke-width="5"/><path d="M250 80H150" stroke="#9be37b" stroke-width="6" stroke-dasharray="8 6"/>`;return `<svg class="dg" viewBox="0 0 600 130" aria-hidden="true"><rect width="600" height="130" fill="#13213c"/>${body}</svg>`};
+const ins=(id,h)=>document.querySelector('#'+id+' .taskhead').insertAdjacentHTML('afterend',h);
+ins('b1',mc([['Жарыс!','🛒💨','Арба тұрақты жылдамдықпен жүр!','#1c2a45'],['Холмс тартады','🕵️🪢','Мен 150 Н-мен тартып тұрмын!','#27384f'],['Күдік','🔎❓','Үйкеліс қанша? F′ = 0 ғой!','#33466a']])+anim('uniform'));
+ins('b2',mc([['Құрал','🕵️🧰','Менде серіппелі динамометр!','#1c2a45'],['Серіппе созылды','🪢↔️','Δl = 6 см = 0,06 м','#27384f'],['Есепте!','🧠','Гук заңы: F = kΔl','#33466a']])+anim('spring'));
+ins('c1',mc([['Бір түн…','🛒💨','Арба тұрақты жылдамдықпен жүр','#1c2a45'],['Моран қашты!','🏃💨','Мен арқанды тастаймын!','#27384f'],['Тоқтай ма?','🕵️❓','F′ қай жаққа бағытталады?','#33466a']])+anim('slow'));
+ins('c2',mc([['Үш күдікті','🎩🧔😎','Әрқайсысы өз айғағын айтты','#1c2a45'],['Бақылау','🕵️🔎','Арба оңға, F′ = 150 Н','#27384f'],['Біреуі ғана шындықты айтты!','😈','Қайсысы шындықты айтты?','#33466a']]));
+// ұпай (бөлшек ұпай)
+function checkSteps(id,groups,expl){const el=$(id),max=PT[id];if((+completed[id]||0)>=max)return;let earned=0,msg=[];groups.forEach(g=>{if(g.every(x=>x[0]))earned++;msg.push(g.map(x=>(x[0]?'✓ ':'✗ ')+x[1]).join(' '))});
+const pts=groups.length===max?earned:(earned===groups.length?max:0),prev=+completed[id]||0;if(pts>prev){xp+=pts-prev;toast('+'+(pts-prev)+' ұпай 🔍')}completed[id]=Math.max(prev,pts);save();update();
+const good=pts>=max;feedback(el,good,good?'✓ Дұрыс! '+expl:'Тексеру: '+msg.join(' | ')+(pts?' · +'+pts+' ұпай алдың, қалғанын түзет.':' · Қадамдап қайта есепте.'))}
+// Холмстың қорытынды сөзі
+document.querySelector('#p10 .content').insertAdjacentHTML('afterbegin',`<div class="character">${holmes()}<div class="bubble"><span class="name">ШЕРЛОК ХОЛМС</span><span id="holmesFinal"></span></div></div>`);
+function finalHolmes(){const el=$('holmesFinal');if(!el)return;const r=window.reflectionChoice,c=k=>(+completed[k]||0);
+const hi=xp>=9?'Керемет жұмыс! Сенсіз мен бұл істі ашпас едім. Нағыз тергеуші шықтың.':xp>=6?'Жақсы жұмыс! Іс ашылды, ал кейбір дәлелді бірге нығайтамыз.':'Рақмет, жас көмекші! Іс ашылды, бірақ бұл тергеудің басы ғана, алда әлі көп ізденіс бар.';
+const rf=r===0?'Рефлексияңа рақмет: тақырыпты меңгергеніңді айтуың маған қуаныш сыйлады.':r===1?'Рефлексияңа рақмет: көмек керек екенін ашық айтуың – зор қасиет. Нағыз тергеуші қиын тұсты жасырмайды.':r===2?'Рефлексияңа рақмет: қайталау керек екенін мойындау – ақылдылықтың белгісі. Қайта көрсең, міндетті түрде шығарасың.':'Рефлексия бетіне қайта оралып, өз жұмысыңды бағалауды ұмытпа: ол тергеушінің соңғы дәлелі.';
+const w=[];if(c('b1')<1)w.push('үйкеліс күші');if(c('b2')<1)w.push('серпімділік күші (Гук заңы)');if(c('c1')<2||c('c2')<2)w.push('көп күшті қиын есептер');
+el.innerHTML=`«${hi} Сенің нәтижең: <b>${xp} / 10 ұпай</b>. Көмегің үшін рақмет! ${rf}`+(w.length?` Тағы бір рет қайталайтын тақырып: <b>${w.join(', ')}</b>.`:' Барлық тақырыпты жақсы меңгердің!')+` Элементарно, Ватсон!»`}
+const _up5=update;update=function(){_up5();finalHolmes()};const _rf5=reflect;reflect=function(n){_rf5(n);finalHolmes()};finalHolmes();
+
+['q1','q2','q3','q5'].forEach(i=>document.querySelector('#'+i+' b').insertAdjacentHTML('beforebegin','<span class="level" style="background:#657084">жаттығу · ұпайсыз</span> '));
+['q4','q6'].forEach(i=>document.querySelector('#'+i+' b').insertAdjacentHTML('beforebegin','<span class="level">1 ұпай</span> '));
+
+const CAST={
+ holmes:['🕵️ Тергеуші','Шерлок Холмс','Ұлы детектив. Күштерді есептеп, істі ашады.',holmes,''],
+ watson:['🩺 Дос','Доктор Ватсон','Холмстың досы. Тергеу күнделігін жүргізеді.',watson,''],
+ moriarty:['😈 Басты жау','Профессор Мориарти','Қылмыскерлер басшысы. «Аспан Көзі» сандығын ұрлаған.',moriarty,' bad'],
+ moran:['🎯 Мерген','Полковник Моран','Мориартидің оң қолы. Сандықты арбамен сүйреп барады.',moran,' bad'],
+ milverton:['✉️ Шантажист','Милвертон мырза','Мориартидің серіктесі. Хаттармен қорқытады.',milverton,' bad']};
+const cast=ids=>`<div class="cast">`+ids.map(k=>{const c=CAST[k];return `<div class="pc${c[4]}">${c[3]()}<b>${c[1]}</b><span class="chip">${c[0]}</span><small>${c[2]}</small></div>`}).join('')+`</div>`;
+document.querySelector('#p1 .content').insertAdjacentHTML('beforeend',`<div class="panel dark"><span class="tag">КІМ КІМ?</span><h3>Тергеу қатысушылары</h3>`+cast(['holmes','watson','moriarty','moran','milverton'])+`<p class="note">Қызыл карточкалар – қылмыскерлер. Олардың аттарын есіңде сақта: кейін есептерде кездеседі!</p></div>`);
+document.querySelector('#p7 .panel.gold').insertAdjacentHTML('afterend',`<div class="panel dark"><b>Есіңде ме?</b>`+cast(['moriarty','moran'])+`</div>`);
+document.querySelector('#p8 .panel.gold').insertAdjacentHTML('afterend',`<div class="panel dark"><b>Үш күдікті:</b>`+cast(['moriarty','moran','milverton'])+`</div>`);
+</script>
+<style>
+.dlg .ln,.ln{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+.av{width:64px;flex:none}.av svg{width:100%;height:auto;filter:drop-shadow(2px 3px 0 #1b223633)}
+.ln .bubble{margin-left:8px}.bubble.bad{background:#fdeeea}.bubble.bad:after{border-right-color:#fdeeea}
+.sci .fml{font-size:1.3rem;font-weight:900;text-align:center;color:#172844;margin:6px 0}
+.cast2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.pc2{display:flex;gap:10px;background:#fff;border:2.5px solid var(--ink2);border-radius:14px;padding:10px;box-shadow:4px 4px 0 #1b223622}
+.pc2.bad{background:#fdeeea}.pc2 svg{width:84px;flex:none;height:auto}.pc2 p{margin:4px 0 0;font-size:.95rem;line-height:1.4}
+.pc2 .chip{display:inline-block;padding:1px 8px;border-radius:20px;background:#e8edf4;font-size:.75rem;font-weight:900}
+.cmxs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:4px 0 14px}
+.cmx{opacity:0;transform:scale(.85);transition:.5s cubic-bezier(.2,1.4,.4,1);background:#fff;border:3px solid var(--ink2);box-shadow:5px 5px 0 #1b223633}
+.cmx.on{opacity:1;transform:none}
+.fr{position:relative;aspect-ratio:4/3;background:#0f1c33;overflow:hidden;border-bottom:3px solid var(--ink2)}
+.fr svg{width:100%;height:100%;display:block}.fr .cap{z-index:3}
+.cl{padding:8px 12px}.cl p{margin:.35rem 0;font-size:1rem;line-height:1.4}
+.board{position:fixed;left:12px;right:12px;bottom:68px;max-width:560px;margin:auto;background:#fff8e9;border:3px solid var(--ink2);border-radius:14px;padding:12px;z-index:12;display:none;box-shadow:6px 6px 0 #0006}
+.board.open{display:block}.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.bc{background:#fff;border:2px solid var(--ink2);border-radius:10px;padding:6px 2px;text-align:center;font-size:.78rem;font-weight:700}
+.bc span{display:block;font-size:1.5rem}.bc.lock{opacity:.45;filter:grayscale(1)}.bc.new{animation:nw .8s ease}
+@keyframes nw{0%{transform:scale(2) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+@media(max-width:700px){.cmxs{grid-template-columns:1fr}.av{width:48px}.cast2{grid-template-columns:1fr}}
+@media print{.cmx{opacity:1!important;transform:none!important}.board,#boardBtn{display:none!important}}
+</style>
+<script>
+(function(){
+const FIG={H:['ХОЛМС',holmes],W:['ВАТСОН',watson],M:['МОРИАРТИ',moriarty],R:['МОРАН',moran],V:['МИЛВЕРТОН',milverton]};
+const dlg=l=>`<div class="dlg">`+l.map(([k,t])=>`<div class="ln"><div class="av">${FIG[k][1]()}</div><div class="bubble${'MRV'.includes(k)?' bad':''}"><span class="name">${FIG[k][0]}</span>${t}</div></div>`).join('')+`</div>`;
+const sci=(h,f,d)=>`<div class="panel gold sci"><span class="tag">ҒЫЛЫМИ ҚОРЫТЫНДЫ</span><p>${h}</p>${f?`<div class="fml">${f}</div>`:''}${d||''}</div>`;
+const $q=s=>document.querySelector(s);
+
+/* 1. Кейіпкерлермен таныстыру (сабыққа дейін) */
+const CD={H:['Бас детектив','Байсалды, байқағыш, логикалы. Тексермей ешнәрсеге сенбейді.','Істі басқарады, айғақтарды жинайды.','Күштер теориясын түсіндіріп, есептің дұрыс жолын көрсетеді.'],
+W:['Холмстың досы','Мейірімді, қызығушыл, кейде асығып қателеседі.','Оқиғаны күнделігіне жазып отырады.','Сұрақ қояды, қате болжам айтады – сен оны тексеріп түзетесің.'],
+M:['Басты жау','Айлакер, сабырлы, өзін бәрінен ақылды санайды.','«Аспан Көзі» сандығын ұрлап, арбамен айлаққа жібермек.','Физикалық жұмбақтар қалдырады.'],
+R:['Мориартидің мергені','Қатал, мықты, бірақ тез шешім қабылдайды.','Сандығы бар арбаны сүйреп барады.','Оның әрекеттері күш пен үйкелісті көрсетеді.'],
+V:['Күдікті шантажист','Қу, екіжүзді, жалған айтуға әуес.','Айғақ беріп, тергеуді адастырады.','Оның сөзін физика заңымен тексеру керек.']};
+const old=[...document.querySelectorAll('#p1 .panel.dark')].find(p=>p.textContent.includes('КІМ КІМ'));if(old)old.remove();
+const c=$q('#p1 .content');
+const st=document.getElementById('story');if(st)st.remove();const cc=$q('#p1 .ctl2');if(cc)cc.remove();
+const fr=(n,cap,sc,ex,l)=>`<div class="cmx"><div class="fr"><span class="cap">${cap}</span><span class="num">${n}</span>${sc}${ex||''}</div><div class="cl">`+l.map(([k,t])=>k?`<p><b>${k}:</b> ${t}</p>`:`<p><i>${t}</i></p>`).join('')+`</div></div>`;
+const side=(f,w,l)=>`<div style="position:absolute;${l||'left'}:2px;bottom:0;width:${w}%">${f()}</div>`;
+const comic=`<div class="cmxs" id="story">`+
+fr(1,'Лондон. Түн. Дауыл.',sv('#0b1226','<circle cx="150" cy="40" r="16" fill="#ffe9a8" class="glow"/><path d="M0 200V120L40 100V80H60V100L110 90V60H125V90L200 110V200Z" fill="#05080f"/><rect x="132" y="130" width="14" height="18" fill="#ffd86b" class="glow"/>'),'<div class="rain"></div><div class="flash"></div><span class="sfx">ГҮМ!</span>',[['','Лондон, 1891 жыл. Дауылды түнде Темза жағасындағы қоймада біреу жасырын жұмыс істеді.'],['Ватсон','Холмс мырза, тез қоймаға жүріңіз! Ішкі есік ашық тұр!']])+
+fr(2,'Қойма. Сандық жоқ!',sv('#1c2a45','<rect y="150" width="200" height="50" fill="#0f1a2e"/><rect x="100" y="115" width="60" height="36" fill="none" stroke="#ffd86b" stroke-width="3" stroke-dasharray="6 5"/><text x="122" y="141" font-size="26" fill="#ffd86b" font-weight="900">?</text>'),side(watson,36),[['Ватсон','«Аспан Көзі» сандығы жоқ! Тек арбаның іздері мен екі арқан қалыпты.'],['Холмс','Асықпа, Ватсон. Іздер сөйлейді. Ештеңеге тимей, бәрін жазып ал.']])+
+fr(3,'Көлеңкедегі хат',sv('#05070d','<circle cx="140" cy="95" r="60" fill="#ffd86b" opacity=".14" class="glow"/>'),side(moriarty,50),[['Мориарти','Сандық енді менде, Холмс. Мен оны айлаққа жібердім. Тоқтатып көр!'],['Холмс','Мориарти! Қолтаңбаңыз таныс. Жұмбағыңызды физикамен шешеміз.']])+
+fr(4,'Моран арбаны сүйрейді',sv('#1a2438','<rect y="150" width="200" height="50" fill="#0e1727"/>'+cart(118,112,'<path d="M0 18H-36" stroke="#ff7b6b" stroke-width="4"/>')),side(moran,36)+'<span class="sfx">ТАРТ!</span>',[['Моран','Арбаны оңға сүйреп барамын. Қарсы тартсаңдар да тоқтамаймын!'],['Ватсон','Холмс, екі арқан екі жаққа тартып тұр, ал арба әлі жүріп барады. Бұл қалай?']])+
+fr(5,'Жұмбақ: арба тұр!',sv('#33466a','<rect y="150" width="200" height="50" fill="#1f2f4a"/>'+cart(72,98)+arr(128,190,115,'#ff7b6b','F₁')+arr(72,10,115,'#6fd0ff','F₂')+'<text x="92" y="75" font-size="34" fill="#ffd86b" font-weight="900">?</text>'),'',[['Холмс','Күштер тең болса, арба қозғалмайды. Біреуі үлкен болса, арба сол жаққа жүреді.'],['Ватсон','Демек, күштердің шамасы мен бағытын салыстыру керек пе?']])+
+fr(6,'Тергеу басталды!',`<div style="position:absolute;inset:0;background:#e9d9b4;display:grid;place-items:end center"><div style="width:50%">${holmes()}</div></div>`,'',[['Холмс','Дәл солай! Сен де біздің топтың мүшесісің. Алдымен күш деген не екенін түсінейік. Келесі бетке көшейік!']])+
+`</div><div class="ctl2 no-print"><button class="btn gold" onclick="playStory()">↻ Комиксті қайта көру</button></div>`;
+c.insertAdjacentHTML('afterbegin',comic);
+c.insertAdjacentHTML('afterbegin',`<div class="panel dark"><span class="tag">КІМ КІМ?</span><h3>Тергеу қатысушылары – сабыққа дейін таныс!</h3><div class="cast2">`+Object.keys(CD).map(k=>{const d=CD[k],cs=CAST[{H:'holmes',W:'watson',M:'moriarty',R:'moran',V:'milverton'}[k]];return `<div class="pc2${cs[4]}">${cs[3]()}<div><b>${cs[1]}</b> <span class="chip">${d[0]}</span><p><b>Мінезі:</b> ${d[1]}<br><b>Істегі рөлі:</b> ${d[2]}<br><b>Физикадағы рөлі:</b> ${d[3]}</p></div></div>`}).join('')+`</div><p class="note">Қызыл карточкалар – қылмыскерлер мен күдіктілер. Олар кейін есептерде кездеседі.</p></div>`);
+window.playStory=function(){stT.forEach(clearTimeout);stT=[];const ps=[...document.querySelectorAll('#story .cmx')];ps.forEach(p=>p.classList.remove('on'));ps.forEach((p,i)=>stT.push(setTimeout(()=>p.classList.add('on'),300+i*900)))};playStory();
+
+/* 2. Теория – диалог арқылы */
+$q('#p2 .character').insertAdjacentHTML('afterend',dlg([['W','Холмс, қоймада екі жұмысшы арбаны итергенін көрдім. Арба неге орнынан қозғалды?'],['H','Жұмысшылар арбаға әсер етті, Ватсон. Денелердің мұндай өзара әрекеттесуін физикада <b>күш</b> деп атайды.'],['W','Яғни күш арбаның қозғалысын өзгерте ме?'],['H','Дәл солай! Тыныш тұрған арба қозғала бастайды. Серіппені созсаң, оның пішіні өзгереді – бұл да күштің әсері. Ал күштің бағыты да маңызды: оңға итеру мен солға итеру әртүрлі нәтиже береді.']])+sci('<b>Күш</b> – денелердің өзара әрекеттесуін сипаттайтын физикалық шама. Белгіленуі: <b>F</b>. Өлшем бірлігі: <b>1 Н</b> (ньютон). Күш – векторлық шама: оның модулі (шамасы) және бағыты бар. Көрсеткінің ұзындығы – шамасы, ұшы – бағыты.','F → (Н)',dg([{v:200,t:'F = 200 Н',c:C1}],100)));
+const wmH=`<div class="panel red"><b>🔍 Ватсонның болжамын тексер!</b><div class="ln"><div class="av">${watson()}</div><div class="bubble"><span class="name">ВАТСОН</span>«Арбаға екі күш әсер етсе, ол міндетті түрде жылдамырақ жүреді!»</div></div><p>Бір жұмысшы арбаны оңға 300 Н, екіншісі солға 300 Н күшпен тартты. Ватсон дұрыс па?</p><button class="choice" onclick="wm(this,0)">Иә, екі күш бар – арба жылдамдайды</button><button class="choice" onclick="wm(this,1)">Жоқ, күштер теңгеріледі, F′ = 0</button><div class="feedback"></div></div>`;
+window.wm=(b,i)=>{const p=b.parentNode,f=p.querySelector('.feedback');p.querySelectorAll('.choice').forEach((x,k)=>x.classList.toggle('selected',k===i));f.className='feedback show '+(i?'good':'bad');f.innerHTML=i?'✓ <b>Холмс:</b> Дұрыс! Маңыздысы – күштердің саны емес, F′. 300 − 300 = 0 Н, сондықтан арба тыныштықта қалады. Ватсон, қателесу – қалыпты, ал тексеру – тергеушінің жұмысы!':'<b>Холмс:</b> Тексерейік: күштер қарама-қарсы және модульдері тең. 300 − 300 = 0 Н. Күш екеу болса да, F′ = 0, сондықтан жылдамдық өзгермейді. Екінші жауапты көр.'};
+$q('#p3 .panel').insertAdjacentHTML('afterend',dlg([['R','Серігім екеуміз арбаны бірге оңға сүйредік: мен 100 Н, ол 200 Н күшпен.'],['H','Ватсон, екі күш те бір жаққа бағытталған – олар бір-біріне көмектеседі. Не істейміз?'],['W','Қосамыз ба? 100 + 200 = 300 Н, бағыты – оңға?'],['H','Дұрыс! Енді күштер қарама-қарсы болсын: оңға 400 Н, солға 100 Н. Кішісі үлкенінің әсерін азайтады.'],['W','Яғни 400 − 100 = 300 Н, бағыты үлкен күш жағына – оңға?'],['H','Браво! Ал егер екі күш тең болса, олар бірін-бірі жоққа шығарады.']])+sci('<b>Бір бағытта:</b> күштер қосылады, бағыты сол күштердің бағытымен бірдей. <b>Қарама-қарсы:</b> үлкенінен кішісін азайтамыз, бағыты – үлкен күш жағына. Модульдері тең болса, F′ = 0. Бірлігі – Н.','F′ = F₁ + F₂ &nbsp;|&nbsp; F′ = F₁ − F₂',dg([{v:100,t:'100 Н',c:C1},{v:200,t:'200 Н',c:C2}],100)+dg([{v:400,t:'400 Н',c:C1},{v:-100,t:'100 Н',c:C2}],100))+wmH);
+$q('#p4 .content').insertAdjacentHTML('afterbegin',`<h3>1. Тең әсерлі күш және оны табу алгоритмі</h3>`+dlg([['H','Арбаға бірнеше күш әсер еткенде, оларды бір-бірлеп қарау ыңғайсыз, Ватсон. Бәрінің әсерін бір күшпен алмастырамыз.'],['W','Ол қандай күш?'],['H','<b>Тең әсерлі күш F′</b>. Мысалы, оңға 200 Н және 100 Н, солға 120 Н. Алдымен оңға әсер ететіндерді қосамыз: 300 Н. Сосын солға әсер ететіндерді: 120 Н. Ең соңында үлкенінен кішісін азайтамыз.'],['W','300 − 120 = 180 Н, бағыты – оңға!'],['H','Мінсіз. Алгоритм: бағытын анықта → оңға әсер ететіндерді қос → солға әсер ететіндерді қос → азайт → бағытын үлкен қосынды бойынша қой.']])+sci('<b>Тең әсерлі күш F′</b> – бірнеше күштің әсерін алмастыратын бір күш (бірлігі – Н).','F′ = (200 + 100) − 120 = 180 Н, оңға',dg([{v:200,t:'200 Н',c:C1},{v:100,t:'100 Н',c:C3},{v:-120,t:'120 Н',c:C2},{v:180,t:'F′ = 180 Н',c:'#9be37b',dash:1}],100))+
+`<h3>2. Үйкеліс күші</h3>`+dlg([['R','Мен арқанды тастадым, бірақ арба біраз жүріп барып, баяулап тоқтады!'],['W','Ештеңе тартпаса, арба неге тоқтады?'],['H','Жерде көрінбейтін күш бар – <b>үйкеліс күші</b>. Арба жермен үйкеледі, ал бұл күш әрқашан қозғалысқа қарсы бағытталады. Арба оңға жүрсе, үйкеліс солға әсер етеді.']])+sci('<b>Үйкеліс күші F<sub>үйк</sub></b> – дене бетпен қозғалғанда пайда болатын, қозғалысқа қарсы бағытталған күш. Бірлігі – Н.','',anim('slow'))+
+`<h3>3. Серпімділік күші және Гук заңы</h3>`+dlg([['H','Арқанға серіппе байладым. Ватсон, оны созсам не болады?'],['W','Ол кері тартады! Мен сезіп тұрмын.'],['H','Деформация кезінде пайда болатын күш – <b>серпімділік күші</b>. Жүкті көбейтсек, серіппе көбірек ұзарады.'],['W','Ұзару екі есе артса, күш те екі есе артады ма?'],['H','Дәл солай! Ол – <b>Гук заңы</b>: күш ұзаруға тура пропорционал.']])+sci('<b>F<sub>серп</sub></b> – серпімділік күші (Н), <b>k</b> – қатаңдық (Н/м), <b>Δl</b> – ұзаруы (м). 1 см = 0,01 м. Мысалы: k = 100 Н/м, Δl = 0,05 м болса, F = 5 Н.','F<sub>серп</sub> = k · Δl',anim('spring'))+
+`<h3>4. Күштер теңгерімі</h3>`+dlg([['M','Арба бір қалыпты жылдамдықпен жүріп барады. Күштердің қосындысы неге тең, Холмс?'],['W','Қозғалып тұрса, оған бір күш әсер етіп тұр ғой, сірә?'],['H','Көп адам осылай қателеседі, Ватсон. Күш қозғалыс үшін емес, <b>жылдамдықтың өзгеруі</b> үшін керек. Жылдамдық өзгермесе, күштер теңгерілген. Жауабым: F′ = 0, профессор.']])+sci('Дене тыныштықта тұрса немесе <b>тұрақты жылдамдықпен</b> қозғалса, оған әсер ететін күштер теңгерілген. Осыдан белгісіз күшті (мысалы, үйкелісті) табамыз.','F′ = 0',anim('uniform'))+`<h3>Қосымша: анықтамалар</h3>`);
+
+/* 3. Зертхана */
+$q('#forceModel').closest('.panel').insertAdjacentHTML('beforebegin',dlg([['H','Зертханада екі күшті өзің басқарасың. <b>Ползунок</b> – күштің шамасы (Н). <b>Тізім</b> – бағыты (оңға/солға). Қызыл көрсеткі – F₁, көк – F₂, жасыл – тең әсерлі F′.'],['W','Менің болжамым: екі күш болса, жасыл көрсеткі әрқашан ұзын болады.'],['H','Тексер: бағыттарды әртүрлі қойып, шамаларын теңестір. Түсініктемені төменнен оқы.']]));
+function lab(){const f1=+$('f1').value,f2=+$('f2').value,d1=+$('d1').value,d2=+$('d2').value,r=f1*d1+f2*d2;let t;
+if(!f1&&!f2)t='күш жоқ, сондықтан F′ = 0.';else if(r===0)t=`күштер қарама-қарсы және тең (${f1} Н = ${f2} Н), бірін-бірі теңгереді. Арба тыныштықта немесе тұрақты жылдамдықпен жүреді.`;else if(!f1||!f2)t='тек бір күш әсер етеді, сондықтан F′ сол күшке тең.';else if(d1===d2)t=`екі күш бір жаққа бағытталған, сондықтан қосылады: ${f1} + ${f2} = ${f1+f2} Н.`;else t=`күштер қарама-қарсы, сондықтан азайтамыз: ${Math.max(f1,f2)} − ${Math.min(f1,f2)} = ${Math.abs(r)} Н. Бағыты – үлкен күш жағына, яғни ${r>0?'оңға':'солға'}.`;
+$('result').insertAdjacentHTML('beforeend','<br><b>Неге осылай?</b> '+t)}
+['f1','f2','d1','d2'].forEach(i=>$(i).addEventListener('input',lab));lab();
+
+/* 4. Оқытатын кері байланыс */
+const HINT={q1:'Күштің бірлігі – ньютон (Н). Килограмм – масса, метр – ұзындық.',q2:'Қарама-қарсы күштерді азайтамыз: 8 − 3 = 5 Н, бағыты үлкен күш жағына – оңға.',q3:'Тыныштықта F′ = 0. Бұл тек модульдері тең, бағыттары қарама-қарсы күштерде болады.',q4:'Бір бағытта күштер қосылады: 4 + 6 = 10 Н.',q5:'Қарама-қарсы күштерде азайтамыз: 12 − 7 = 5 Н.',q6:'Тең және қарама-қарсы күштер бірін-бірі теңгереді: F′ = 0.',a1:'Күштер бір бағытта: қос, бағыты өзгермейді.',a2:'Қарама-қарсы күштерді азайт, бағыты үлкен күш жағына.',b1:'Тұрақты жылдамдықта F′ = 0: оңға әсер ететіндердің қосындысы солға әсер ететіндердің қосындысына тең. Үйкеліс қозғалысқа қарсы – солға.',b2:'Алдымен см-ді м-ге ауыстыр (6 см = 0,06 м), сосын F = kΔl, соңында оң мен солды салыстыр.',c1:'Алдымен тұрақты жылдамдықта F′ = 0 деп үйкелісті тап. Сосын жаңа ұзаруға Гук заңын қолданып, оңға және солға күштерді бөлек қос.',c2:'Әр күдіктінің оңға және солға күштерін бөлек қос. Айырмасы 150 Н-ге және оңға бағытқа сәйкес келетінін тап.'};
+const CL={q4:['🧵','Арба ізі'],q6:['⚖️','Теңгерілген арқан'],a1:['🧤','Жұмысшы қолғабы'],a2:['🧷','Қайыс кесігі'],b1:['👣','Үйкеліс ізі'],b2:['🪢','Динамометр'],c1:['🪝','Моран арқаны'],c2:['📜','Мориарти көрсетпесі']};
+['pick','checkTask','checkMulti','checkCustom','checkSteps'].forEach(n=>{const o=window[n];window[n]=function(){o.apply(this,arguments);const id=arguments[0],el=$(id),f=el&&el.querySelector('.feedback');if(!f||f.querySelector('br'))return;
+if(f.classList.contains('bad')&&HINT[id])f.insertAdjacentHTML('beforeend','<br>💡 <b>Холмс:</b> '+HINT[id]);else if(f.classList.contains('good')&&CL[id])f.insertAdjacentHTML('beforeend','<br>🗂 <b>Ватсон:</b> Тақтаға жаңа дәлел қосылды – «'+CL[id][1]+'»!')}});
+
+/* 5. Тергеу тақтасы */
+document.body.insertAdjacentHTML('beforeend','<div id="board" class="board no-print"></div>');
+$q('.navinner .spacer').insertAdjacentHTML('afterend','<button class="btn gold no-print" id="boardBtn" onclick="document.getElementById(\'board\').classList.toggle(\'open\')">🗂 <span id="bc">0</span>/8</button>');
+const seen=new Set();let first=1;
+function renderBoard(){const ids=Object.keys(CL),n=ids.filter(i=>(+completed[i]||0)>0).length;$('bc').textContent=n;
+$('board').innerHTML=`<b>🗂 Тергеу тақтасы: ${n}/8</b><div class="bgrid">`+ids.map(i=>{const u=(+completed[i]||0)>0,nw=u&&!seen.has(i)&&!first;if(u)seen.add(i);return `<div class="bc${u?'':' lock'}${nw?' new':''}"><span>${u?CL[i][0]:'❔'}</span>${u?CL[i][1]:'Жабық'}</div>`}).join('')+`</div>`+(n===8?'<p><b>Сурет толды:</b> Мориарти мен Моран арбаны айлаққа жеткізбек болған, бірақ күштер есебі оларды әшкереледі!</p>':'<p class="note">Әр дұрыс жауап жаңа дәлел ашады.</p>');first=0}
+const _u8=update;update=function(){_u8();renderBoard()};
+
+/* 6. Қорытынды жауап алу */
+$q('#p9 .character').insertAdjacentHTML('afterend',`<div class="panel red"><span class="tag">ҚОРЫТЫНДЫ ЖАУАП АЛУ · ұпайсыз</span><p>Арба оңға <b>тұрақты жылдамдықпен</b> жүріп барады. Физика заңымен тексеріп, кім шындықты айтқанын тап.</p>`+dlg([['R','Оңға 300 Н, солға 200 Н тарттым. Басқа күш болған жоқ.'],['M','Оңға 500 Н тарттым, үйкеліс 300 Н болды.'],['V','Оңға 400 Н тарттым. Солға 150 Н және үйкеліс 250 Н әсер етті.']])+`<button class="choice" onclick="intr(this,0)">Моран</button><button class="choice" onclick="intr(this,1)">Мориарти</button><button class="choice" onclick="intr(this,2)">Милвертон</button><div class="feedback"></div></div>`);
+window.intr=(b,i)=>{const p=b.parentNode,f=p.querySelector('.feedback');p.querySelectorAll('.choice').forEach((x,k)=>x.classList.toggle('selected',k===i));f.className='feedback show '+(i===2?'good':'bad');f.innerHTML=(i===2?'✓ ':'Тағы ойлан. ')+'<b>Холмс:</b> Тұрақты жылдамдықта F′ = 0 болуы керек. Моран: 300 − 200 = 100 Н ≠ 0. Мориарти: 500 − 300 = 200 Н ≠ 0. Милвертон: 400 = 150 + 250, F′ = 0 – тек оның айғағы сәйкес келеді.'};
+update();
+})();
+</script>
+<style>
+.m3{grid-template-columns:repeat(3,1fr)}.fr .num{position:absolute;right:6px;top:6px;z-index:3;background:#ff7b6b;color:#fff;border:3px solid var(--ink2);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:900}
+@media(max-width:700px){.m3{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+const CH={H:holmes,W:watson,M:moriarty,R:moran},NM={H:'Холмс',W:'Ватсон',M:'Мориарти',R:'Моран'};
+const G='<rect y="150" width="200" height="50" fill="#1f2f4a"/>',K=(x,e)=>G+cart(x,98,e||''),E=e=>`<text x="125" y="120" font-size="70" text-anchor="middle">${e}</text>`;
+const spr=x=>{let p='M14 124';for(let i=1;i<=8;i++)p+=`L${14+(x-14)*(i-.5)/8} ${i%2?112:136}`;return G+`<rect x="6" y="104" width="8" height="40" fill="#8a6320" ${SW}/><path d="${p}L${x} 124" fill="none" stroke="#9be37b" stroke-width="4"/>`+cart(x,98)};
+const S={stand:K(100),push:K(100)+arr(30,98,118,C1,'F'),same:K(70)+arr(126,190,108,C1,'F₁')+arr(126,195,132,C2,'F₂'),opp:K(72)+arr(128,190,115,C1,'F₁')+arr(72,10,115,C2,'F₂'),res:K(72)+arr(128,190,115,'#9be37b','F′'),resL:K(100)+arr(98,36,115,'#9be37b','F′'),slow:K(100)+arr(100,36,168,'#9be37b','F үйк')+'<path d="M160 120H196M164 130H196" stroke="#fff6" stroke-width="3"/>',eq:K(80)+arr(136,190,108,C1,'F')+arr(80,26,108,C2,'F үйк')};
+const mini=(t,fs)=>`<div class="panel dark"><span class="tag">МУЛЬТФИЛЬМ</span> <b>${t}</b><div class="cmxs m3">`+fs.map((f,i)=>`<div class="cmx on"><div class="fr"><span class="cap">${f[0]}</span><span class="num">${i+1}</span>${sv(f[1],f[2])}<div style="position:absolute;left:2px;bottom:0;width:30%">${CH[f[3]]()}</div></div><div class="cl"><p><b>${NM[f[3]]}:</b> ${f[4]}</p></div></div>`).join('')+`</div></div>`;
+const $q=s=>document.querySelector(s),B='#33466a',D='#1c2a45',N='#1a2438',P='#e9d9b4';
+const h3=s=>[...document.querySelectorAll('#p4 h3')].find(h=>h.textContent.startsWith(s));
+const add=(el,w,h)=>{if(el)el.insertAdjacentHTML(w,h)};
+add($q('#q1'),'beforebegin',mini('Күш қалай әсер етеді?',[['Арба тұр',B,S.stand,'W','Арба тыныш тұр. Оны қозғау үшін не істеу керек?'],['Итеру!',B,S.push,'H','Жұмысшы итерді – арбаға күш әсер етті. Көрсеткі күштің бағытын көрсетеді.'],['Серіппе',D,spr(100),'H','Серіппені созсақ, оның пішіні өзгереді. Бұл да күштің әсері.']]));
+add($q('#q2'),'beforebegin',mini('Күштер бір жаққа және қарсы',[['Бір жаққа',B,S.same,'R','Екеуміз бірге тартамыз: 100 Н + 200 Н = 300 Н, оңға!'],['Қарсы тартыс',B,S.opp,'W','Күштер қарсы бағытта. Арба қай жаққа жүреді?'],['Қорытынды',B,S.res,'H','Үлкен күш жеңеді: 400 − 100 = 300 Н, бағыты – оңға.']]));
+add(h3('2.'),'beforebegin',mini('Тең әсерлі күш',[['Күш көп',B,S.same,'W','Күш көп! Бәрін қалай есептейміз?'],['Алгоритм',P,E('📝'),'H','Оңға әсер ететіндерді қос, солға әсер ететіндерді қос, үлкенінен кішісін азайт.'],['F′ табылды',B,S.res,'W','300 − 120 = 180 Н. Бәрінің орнына бір күш – F′!']]));
+add(h3('3.'),'beforebegin',mini('Үйкеліс күші',[['Арба жүр',N,S.push,'R','Мен арбаны сүйреп барамын!'],['Арқан түсті',N,S.slow,'R','Арқанды тастадым… арба баяулап барады!'],['Үйкеліс',N,S.slow,'H','Көрінбейтін үйкеліс күші қозғалысқа қарсы – солға әсер етіп, арбаны тоқтатты.']]));
+add(h3('4.'),'beforebegin',mini('Гук заңы',[['Жүк жоқ',D,spr(70),'H','Серіппе аз созылды – күш аз.'],['Жүк артты',D,spr(100),'W','Жүкті көбейттім, серіппе көбірек ұзарды!'],['Гук заңы',D,spr(130),'H','Күш ұзаруға пропорционал: F = k · Δl.']]));
+add(h3('Қосымша'),'beforebegin',mini('Күштер теңгерімі',[['Жұмбақ','#05070d',S.eq,'M','Арба тұрақты жылдамдықпен жүр. Күштердің қосындысы неге тең, Холмс?'],['Ватсон ойлайды',B,S.eq,'W','Қозғалса, күш әсер етіп тұр ғой?'],['Жауап',P,S.eq,'H','Жоқ! Жылдамдық өзгермесе, күштер теңгерілген: F′ = 0.']]));
+add($q('#q4'),'beforebegin',mini('Тексеру бекеті',[['Тапсырма',P,E('❓'),'H','Мен сұрақ қоямын, ал сен күштерді есепте.'],['Ереже 1',B,S.same,'W','Бір бағытта – қосамыз!'],['Ереже 2',B,S.opp,'W','Қарсы бағытта – азайтамыз!']]));
+add($q('#a1'),'beforebegin',mini('Қоймадағы арба',[['Жұмысшылар',D,S.same,'R','Екеуміз бір бағытта тартып тұрмыз!'],['Есептеу',B,S.res,'H','Алдымен бағытын анықта, сосын қос немесе азайт.'],['Тексер',P,E('✅'),'W','Жауапты бағытымен бірге жазуды ұмытпаймын!']]));
+add($q('#p7 .panel.gold'),'afterend',mini('Көрінбейтін күштер',[['Көрінбейтін күш',N,S.slow,'H','Арба тұрақты жүріп барады, F′ = 0. Демек, үйкеліс бар!'],['Динамометр',D,spr(100),'W','Серіппе 6 см созылды. Метрге ауыстырамыз: 0,06 м.'],['Есепте',P,E('🧠'),'H','F = k · Δl, сосын оң мен солды салыстыр.']]));
+add($q('#p8 .panel.gold'),'afterend',mini('Айлақтағы жарыс',[['Таң атты',B,S.push,'M','Арба айлаққа жетеді! Менің күшім көп!'],['Арқан түсті',N,S.slow,'R','Мен арқанды тастадым…'],['Холмс есептейді',P,S.resL,'H','Енді F′ солға бағытталған: арба баяулап тоқтайды.']]));
+const rf=$q('#reflection');if(rf)add(rf.closest('.panel'),'beforebegin',mini('Өзіңді бағала',[['Рефлексия',P,E('🔍'),'H','Нағыз тергеуші өз жұмысын да тексереді.'],['Түсіндім',B,S.opp,'W','Қарсы күштерді азайтуды түсіндім!'],['Қайталау',D,spr(100),'W','Гук заңын тағы бір қарап шығамын.']]));
+add($q('#p10 .character'),'afterend',mini('Іс жабылды',[['Айлақ','#0b1226',S.resL,'H','Арба айлаққа жете алмады – күштер есебі бәрін шешті!'],['Ұсталды','#05070d',E('🚔'),'M','Мүмкін емес… мен физикаға жеңілдім!'],['Жеңіс',P,E('🏆'),'H','Элементарно, Ватсон! Рақмет, жас көмекші!']]));
+})();
+</script>
+<style>.cl b{color:#a16d21}.cl p{font-size:1.02rem}.flip{position:absolute;right:2px;bottom:0;width:28%;transform:scaleX(-1)}</style>
+<script>
+(function(){
+const CH={H:holmes,W:watson,M:moriarty,R:moran},NM={H:'Холмс',W:'Ватсон',M:'Мориарти',R:'Моран'};
+document.querySelectorAll('.cmxs.m3').forEach(x=>x.closest('.panel').remove());
+const o=document.getElementById('story');if(o)o.remove();const o2=document.querySelector('#p1 .ctl2');if(o2)o2.remove();
+const G='<rect y="150" width="200" height="50" fill="#1f2f4a"/>',K=(x,e)=>G+cart(x,98,e||''),E=e=>`<rect width="200" height="200" fill="#e9d9b4"/><text x="100" y="125" font-size="80" text-anchor="middle">${e}</text>`;
+const spr=x=>{let p='M14 124';for(let i=1;i<=8;i++)p+=`L${14+(x-14)*(i-.5)/8} ${i%2?112:136}`;return G+`<rect x="6" y="104" width="8" height="40" fill="#8a6320" ${SW}/><path d="${p}L${x} 124" fill="none" stroke="#9be37b" stroke-width="4"/>`+cart(x,98)};
+const FP=[[55,84],[75,80],[95,86],[115,98],[135,115],[150,130]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="5.5" fill="#5a3a22" transform="rotate(-25 ${x} ${y})"/><ellipse cx="${x+6}" cy="${y+5}" rx="3.5" ry="5.5" fill="#5a3a22" transform="rotate(-25 ${x+6} ${y+5})"/>`).join('');
+const M0=`<rect width="200" height="200" fill="#e9d9b4"/><path d="M0 172Q50 156 100 172T200 166V200H0Z" fill="#7fb4d9"/><text x="70" y="192" font-size="11" fill="#1b2236" font-weight="700">Темза</text><rect x="6" y="62" width="38" height="30" fill="#8a6a45" ${SW}/><text x="8" y="56" font-size="11" fill="#1b2236" font-weight="700">Қойма</text><rect x="152" y="140" width="40" height="12" fill="#6b4a2a" ${SW}/><text x="154" y="136" font-size="11" fill="#1b2236" font-weight="700">Айлақ</text><path d="M44 88Q100 70 152 142" stroke="#b84b43" stroke-width="3" stroke-dasharray="6 5" fill="none"/>`;
+const S={map:M0,fp:M0+FP,fa:M0+FP+arr(60,130,30,'#b84b43','F'),stand:K(100),push:K(100)+arr(30,98,118,C1,'F'),same:K(70)+arr(126,190,108,C1,'F₁')+arr(126,195,132,C2,'F₂'),opp:K(72)+arr(128,190,115,C1,'F₁')+arr(72,10,115,C2,'F₂'),res:K(72)+arr(128,190,115,'#9be37b','F′'),resL:K(100)+arr(98,36,115,'#9be37b','F′'),slow:K(100)+arr(100,36,168,'#9be37b','F үйк')+'<path d="M160 120H196M164 130H196" stroke="#fff6" stroke-width="3"/>',eq:K(80)+arr(136,190,108,C1,'F')+arr(80,26,108,C2,'F үйк'),storm:'<rect width="200" height="200" fill="#0b1226"/><circle cx="150" cy="40" r="16" fill="#ffe9a8" class="glow"/><path d="M0 200V120L40 100V80H60V100L110 90V60H125V90L200 110V200Z" fill="#05080f"/><rect x="132" y="130" width="14" height="18" fill="#ffd86b" class="glow"/>'};
+const mk=(i,[cap,sc,sp,t1,t2],cls)=>`<div class="cmx${cls||''}"><div class="fr"><span class="cap">${cap}</span><span class="num">${i}</span>${sv('#33466a',sc)}<div style="position:absolute;left:2px;bottom:0;width:28%">${CH[sp[0]]()}</div><div class="flip">${CH[sp[1]]()}</div></div><div class="cl"><p><b>${NM[sp[0]]}:</b> ${t1}</p><p><b>${NM[sp[1]]}:</b> ${t2}</p></div></div>`;
+const mini=(t,fs)=>`<div class="panel dark"><span class="tag">МУЛЬТФИЛЬМ</span> <b>${t}</b><div class="cmxs m3">`+fs.map((f,i)=>mk(i+1,f,' on')).join('')+`</div></div>`;
+const $q=s=>document.querySelector(s),h3=s=>[...document.querySelectorAll('#p4 h3')].find(h=>h.textContent.startsWith(s)),add=(e,w,h)=>{if(e)e.insertAdjacentHTML(w,h)};
+$q('#p1 .cast2').closest('.panel').insertAdjacentHTML('afterend',`<div class="cmxs" id="story">`+[
+['Дауылды түн',S.storm,'HW','Ватсон, қоймадан «Аспан Көзі» сандығы жоғалыпты деп естідім.','Иә, Холмс! Есік ашық, ал сандық жоқ. Не істейміз?'],
+['Қойма картасы',S.fp,'HW','Алдымен картаға қарайық. Қойманың алдынан Темзаға қарай жолақ созылған.','Бұл арба ізі ме? Ол айлаққа қарай кеткен ғой!'],
+['Іздер',S.fa,'HW','Иә. Іздердің табаны алға қараған: адамдар арбаны сол жаққа тартқан. Тартылған жақ – күштің бағыты.','Демек, күшті көрсеткімен сызуға болады: көрсеткі қай жаққа тартылса, күш сол жаққа бағытталған!'],
+['Мориартидің хаты',S.opp,'MW','Арба қозғалмай тұр. Екі арқан бар. Тоқтатсаң, неге екенін табасың, Холмс!','Холмс, Мориарти бізді сынап тұр. Екі күш бар, бірақ арба тұр. Бұл қалай?'],
+['Холмс түсіндіреді',S.opp,'HW','Екі арқан екі жаққа тартады. Күштер тең болса, олар бірін-бірі теңгереді.','F₁ оңға, F₂ солға. Тең болса, арба тұра береді. Түсінікті!'],
+['Тергеу басталды!',S.res,'HW','Енді күш, оның бағыты және есебі – бәрін бірге ашамыз.','Алға, жас көмекші! Саған сенеміз!']].map((f,i)=>mk(i+1,f)).join('')+`</div><div class="ctl2 no-print"><button class="btn gold" onclick="playStory()">↻ Комиксті қайта көру</button></div>`);
+playStory();
+add($q('#q1'),'beforebegin',mini('Күш деген не?',[['Қойма картасы',S.fp,'HW','Картаға қара, Ватсон: арба қоймадан Темзаға қарай жүрген.','Арба өздігінен жүрмейді ғой. Оны не қозғады?'],['Іздер',S.fp,'HW','Адамдар итерген. Бір дененің екінші денеге әсерін күш деп атаймыз.','Яғни итеру де, тарту да – күш?'],['Бағыт',S.fa,'HW','Иә. Күштің бағыты бар, сондықтан көрсеткімен сызамыз: ұзындығы – шамасы, ұшы – бағыты.','Картаға F көрсеткісін салдым!'],['Серіппе',spr(100),'WH','Серіппені созсам, оның пішіні өзгерді.','Көрдің бе? Күш қозғалысты да, пішінді де өзгертеді. Бірлігі – ньютон (Н).']]));
+add($q('#q2'),'beforebegin',mini('Күштер қай жаққа?',[['Бір жаққа',S.same,'RH','Екеуміз арбаны оңға бірге тарттық: мен 100 Н, серігім 200 Н.','Іздер бір жаққа қараған. Бір бағыттағы күштер қосылады.'],['Қосу',S.same,'WH','100 + 200 = 300 Н, бағыты – оңға!','Дұрыс: F′ = F₁ + F₂.'],['Қарсы тартыс',S.opp,'WH','Ал біреуі оңға 400 Н, екіншісі солға 100 Н тартса?','Күштер бірін-бірі әлсіретеді: 400 − 100 = 300 Н.'],['Жеңген күш',S.res,'WH','Бағыты қай жаққа?','Үлкен күш жаққа – оңға. Күштер тең болса, F′ = 0 және арба қозғалмайды.']]));
+add(h3('2.'),'beforebegin',mini('Тең әсерлі күш',[['Күш көп',S.same,'WH','Холмс, арбаға күш көп! Бәрін бір-бірлеп қарау қиын.','Сондықтан бәрін бір күшпен алмастырамыз – ол тең әсерлі күш F′.'],['Алгоритм',E('📝'),'HW','Оңға: 200 + 100 = 300 Н. Солға: 120 Н.','Үлкенінен кішісін азайтамыз: 300 − 120 = 180 Н.'],['Жауап',S.res,'HW','Бағыты – үлкен қосынды жағына, яғни оңға.','Бәрін бір көрсеткімен көрсеттім: F′ = 180 Н, оңға!']]));
+add(h3('3.'),'beforebegin',mini('Үйкеліс күші',[['Арба жүр',S.push,'RH','Арбаны сүйреп барамын, тез жүріп келеді!','Көрейік, ол арқан тартқанда ғана жүре ме?'],['Арқан түсті',S.slow,'RW','Арқанды тастадым. Арба әлі жүр, бірақ баяулап барады!','Ештеңе тартпаса, неге баяулайды?'],['Үйкеліс',S.slow,'HW','Жер арбаны ұстап тұр. Үйкеліс күші әрқашан қозғалысқа қарсы бағытталады.','Арба оңға жүрсе, ол солға әсер етеді. Сондықтан тоқтайды!']]));
+add(h3('4.'),'beforebegin',mini('Гук заңы',[['Жүк аз',spr(70),'HW','Серіппеге жеңіл жүк іліп көрейік. Ол аз ұзарды.','Серіппе жүкті кері тартып тұр!'],['Жүк көп',spr(100),'WH','Жүкті екі есе көбейттім, серіппе екі есе ұзарды!','Күш те екі есе артты. Бұл – серпімділік күші.'],['Гук заңы',spr(130),'HW','Күш ұзаруға пропорционал: F = k · Δl.','Мысалы, k = 100 Н/м, Δl = 0,05 м болса, F = 5 Н!']]));
+add(h3('Қосымша'),'beforebegin',mini('Күштер теңгерімі',[['Жұмбақ',S.eq,'MH','Арба тұрақты жылдамдықпен жүр. Күштердің қосындысы неге тең?','Қызықты жұмбақ, профессор.'],['Ватсон ойлайды',S.eq,'WH','Қозғалып тұрса, оған күш әсер етіп тұр ғой?','Жоқ. Күш қозғалу үшін емес, жылдамдық өзгеру үшін керек.'],['Жауап',S.eq,'HM','Оңға F, солға үйкеліс – тең. Жылдамдық өзгермейді, сондықтан F′ = 0.','Мм… дұрыс екен.']]));
+add($q('#q4'),'beforebegin',mini('Тексеру бекеті',[['Ереже 1',S.same,'HW','Бір бағыттағы күштер қалай есептеледі?','Қосамыз: 4 Н + 6 Н = 10 Н!'],['Ереже 2',S.opp,'HW','Ал қарама-қарсы күштер?','Азайтамыз: 12 Н − 7 Н = 5 Н, бағыты үлкен күш жаққа!']]));
+add($q('#a1'),'beforebegin',mini('Қоймадағы арба',[['Қоймада',S.fp,'HR','Картаға қара: екі жұмысшы арбаны бір жаққа тартқан.','Мен бірге тарттым, бірақ қателескен жоқпын!'],['Бір жаққа',S.same,'WH','Күштер бір бағытта, сондықтан қосамыз.','Дұрыс. Бағытын жазуды ұмытпа.'],['Қарсы',S.opp,'WH','Ал қарсы тартса?','Үлкенінен кішісін азайтып, бағытын үлкен күш жағына қоясың.']]));
+add($q('#p7 .panel.gold'),'afterend',mini('Көрінбейтін күштер',[['Көрінбейтін күш',S.slow,'HW','Арба жүріп барады, жылдамдығы өзгермейді. Демек, күштер теңгерілген.','Бірақ кім тартып тұр? Көрінбейтін күш бар ма?'],['Үйкеліс',S.eq,'HW','Бар! Оңға қанша тартса, солға сонша күш керек. Бұл – үйкеліс.','Сонда оңға әсер ететін қосындыдан солдағы белгілі күшті алып табамыз!'],['Серіппе',spr(100),'HW','Серіппе 6 см созылды. Метрге ауыстыр.','0,06 м. Сосын F = k · Δl!']]));
+add($q('#p8 .panel.gold'),'afterend',mini('Айлақтағы жарыс',[['Айлақ',S.fa,'MH','Арба айлаққа жетеді, Холмс!','Әлі емес, профессор. Күштерді есептейміз.'],['Арқан түсті',S.slow,'RW','Мен арқанды тастадым!','Холмс, енді оңға күш аз, ал үйкеліс бұрынғыдай!'],['Жауап',S.resL,'HW','Енді F′ солға бағытталған: арба баяулап тоқтайды.','Айлаққа жете алмады!']]));
+const rf=$q('#reflection');if(rf)add(rf.closest('.panel'),'beforebegin',mini('Өзіңді бағала',[['Рефлексия',E('🔍'),'HW','Қай тақырып түсінікті болды, Ватсон?','Күштерді қосу мен азайту. Гук заңын тағы қарап шығамын.'],['Қорытынды',S.opp,'HW','Дұрыс! Қайталау – ақылдылық белгісі.','Енді қорытынды жауап алуға дайынмын!']]));
+add($q('#p10 .character'),'afterend',mini('Іс жабылды',[['Айлақ',S.resL,'HW','Арба айлаққа жете алмады – күштер есебі бәрін шешті!','Ал сандық қайда?'],['Ұсталды',E('🚔'),'RM','Біз ұсталдық…','Мен физикаға жеңілдім.'],['Жеңіс',E('🏆'),'HW','Элементарно, Ватсон! Рақмет, жас көмекші!','Сенсіз біз бұл істі ашпас едік!']]));
+})();
+</script>
+<style>
+.sb{position:absolute;left:6px;right:6px;top:28px;background:#fff;color:#1b2236;border:3px solid #1b2236;border-radius:14px;padding:6px 9px;font-size:.86rem;font-weight:700;line-height:1.3;z-index:6;display:none}
+.sb.show{display:block;animation:pp .2s}.sb:after{content:"";position:absolute;bottom:-14px;border:8px solid transparent;border-top-color:#1b2236}
+.sb.l:after{left:18%}.sb.r:after{right:18%}@keyframes pp{from{transform:scale(.7);opacity:0}}
+.mo{position:absolute;left:44%;top:61%;width:12%;height:7%;background:#7a2a2a;border:1.5px solid #1b2236;border-radius:50%;display:none;z-index:4}
+.talk .mo{display:block;animation:mo .17s infinite alternate}@keyframes mo{from{transform:scaleY(.3)}to{transform:scaleY(1.3)}}
+.talk>svg{animation:tk .3s ease-in-out infinite alternate}@keyframes tk{to{transform:translateY(-5px) rotate(-2deg) scale(1.05)}}
+.tbtn{margin:6px 0}
+</style>
+<script>
+(function(){
+let tok=0,AC=null,mute=false;const PI={'Холмс':170,'Ватсон':130,'Мориарти':85,'Моран':105},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SS=window.speechSynthesis;
+const CF={'Холмс':{p:1,r:1},'Ватсон':{p:.8,r:.95},'Мориарти':{p:.5,r:.85},'Моран':{p:.65,r:.9}},NMS=Object.keys(CF);let SEL={};try{SEL=JSON.parse(localStorage.getItem('holmes_voices')||'{}')}catch(e){}
+const MALE=/daulet|pavel|dmitry|yuri|ivan|mikhail|male|man\b|david|mark|guy|maxim|alexander/i,FEM=/aigul|female|woman|svetlana|irina|anna|elena|katya|zira|helen|sveta/i,VL=()=>SS?SS.getVoices():[];
+function cands(){const v=VL(),k=v.filter(x=>/^kk/i.test(x.lang)),r=v.filter(x=>/^ru/i.test(x.lang)),m=l=>l.filter(x=>MALE.test(x.name)&&!FEM.test(x.name)),o=l=>l.filter(x=>!m(l).includes(x));return[...m(k),...m(r),...o(k),...o(r)]}
+function pick(n){const u=VL().find(x=>x.voiceURI===SEL[n]);if(u)return u;const c=cands();return c.length?c[NMS.indexOf(n)%c.length]:null}
+function spk(n,t){const v=pick(n);if(!v)return null;const c=CF[n]||{p:1,r:1},u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=c.p;u.rate=c.r;SS.speak(u);return v}
+
+function blip(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f*(.9+Math.random()*.4);g.gain.value=.035;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.05)}catch(e){}}
+document.querySelectorAll('.cmx .fr').forEach(fr=>{[...fr.children].filter(d=>d.tagName==='DIV'&&d.querySelector('svg')).forEach(d=>d.insertAdjacentHTML('beforeend','<i class="mo"></i>'));fr.insertAdjacentHTML('beforeend','<div class="sb"></div>')});
+const chars=fr=>[...fr.children].filter(d=>d.tagName==='DIV'&&d.querySelector('.mo'));
+function clean(root){root.querySelectorAll('.talk').forEach(x=>x.classList.remove('talk'));root.querySelectorAll('.sb').forEach(x=>x.className='sb');document.querySelectorAll('.tbtn').forEach(b=>{b.textContent='▶ Мультфильмді қосу';delete b.dataset.run})}
+async function say(fr,i,name,text,my){const ch=chars(fr),sb=fr.querySelector('.sb');ch.forEach(c=>c.classList.remove('talk'));if(ch[i])ch[i].classList.add('talk');sb.className='sb show '+(i?'r':'l');sb.textContent='';
+const v=!mute&&SS?spk(name,text):null;
+for(let k=0;k<text.length;k++){if(my!==tok)return;sb.textContent+=text[k];if(!mute&&!v&&k%2===0&&text[k]!==' ')blip(PI[name]||120);await sleep(v?60:42)}
+if(v)while(SS.speaking&&my===tok)await sleep(100);await sleep(600);if(ch[i])ch[i].classList.remove('talk')}
+async function run(root,btn){const my=++tok;if(SS)SS.cancel();clean(root);btn.dataset.run=1;btn.textContent='⏹ Тоқтату';
+for(const f of root.querySelectorAll('.cmx')){if(my!==tok)return;f.classList.add('on');f.scrollIntoView({block:'center',behavior:'smooth'});await sleep(500);
+const ps=[...f.querySelectorAll('.cl p')];for(let i=0;i<ps.length;i++){const nm=ps[i].querySelector('b').textContent.replace(':','').trim(),tx=ps[i].textContent.slice(ps[i].querySelector('b').textContent.length).trim();if(my!==tok)return;await say(f.querySelector('.fr'),i,nm,tx,my)}
+f.querySelector('.sb').className='sb';await sleep(300)}
+if(my===tok)clean(root)}
+document.addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(!b)return;if(b.dataset.run){tok++;if(SS)SS.cancel();clean(document.body);return}
+run(b.dataset.r==='s'?document.getElementById('story'):b.closest('.panel').querySelector('.cmxs'),b)});
+document.querySelectorAll('.cmxs.m3').forEach(x=>x.closest('.panel').querySelector('.tag').insertAdjacentHTML('afterend','<br><button class="btn gold tbtn no-print">▶ Мультфильмді қосу</button>'));
+const cc=document.querySelector('#p1 .ctl2');if(cc)cc.insertAdjacentHTML('afterbegin','<button class="btn tbtn no-print" data-r="s">▶ Мультфильмді қосу</button> ');
+document.querySelector('.navinner .spacer').insertAdjacentHTML('afterend','<button class="btn secondary no-print" id="muteBtn" title="Дыбыс">🔊</button>');
+document.getElementById('muteBtn').onclick=function(){mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute&&SS)SS.cancel()};
+
+document.body.insertAdjacentHTML('beforeend','<div id="vp" class="board no-print"></div>');
+function vpR(){const v=VL(),vp=document.getElementById('vp');vp.innerHTML='<b>🎙 Кейіпкер дауыстары</b>'+(v.length?'':'<p class="note">Бұл браузерде дауыс табылмады – мультфильм дыбыстары қолданылады.</p>')+NMS.map(n=>{const c=pick(n);return `<div style="display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap"><b style="width:82px">${n}</b><select data-n="${n}" style="max-width:200px"><option value="">Авто${c?': '+c.name:''}</option>${v.map(x=>`<option value="${x.voiceURI}"${SEL[n]===x.voiceURI?' selected':''}>${x.name} (${x.lang})</option>`).join('')}</select><input type="range" min=".3" max="1.5" step=".05" value="${CF[n].p}" data-p="${n}" style="width:80px" title="Тон"><button class="btn secondary" data-t="${n}">▶</button></div>`}).join('')+'<p class="note">Қазақша ер дауысы: Microsoft Edge-те «Daulet» болуы мүмкін. Қазақ дауысы жоқ болса, орыс дауысы қазақ мәтінін шала айтады. Бір дауыс қолданылса, тон әртүрлі болады (кейбір браузер тонды елемейді).</p>'}
+const vp=document.getElementById('vp');vp.addEventListener('change',e=>{const n=e.target.dataset.n;if(n){SEL[n]=e.target.value;try{localStorage.setItem('holmes_voices',JSON.stringify(SEL))}catch(x){}}});
+vp.addEventListener('input',e=>{const n=e.target.dataset.p;if(n)CF[n].p=+e.target.value});
+vp.addEventListener('click',e=>{const n=e.target.dataset.t;if(!n||!SS)return;SS.cancel();if(!spk(n,'Сәлем! Мен '+n+'. Элементарно!'))blip(PI[n])});
+if(SS)SS.onvoiceschanged=vpR;vpR();
+document.getElementById('muteBtn').insertAdjacentHTML('afterend','<button class="btn secondary no-print" title="Дауыстар" onclick="document.getElementById(\'vp\').classList.toggle(\'open\')">🎙</button>');
+const _g=go;go=function(n){tok++;if(SS)SS.cancel();clean(document.body);_g(n)};
+})();
+</script>
+</body>
+</html>
